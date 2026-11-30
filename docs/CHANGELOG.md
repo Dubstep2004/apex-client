@@ -2,6 +2,12 @@
 
 <img src="img/tags/new.svg" height="22"> <img src="img/tags/improved.svg" height="22"> <img src="img/tags/changed.svg" height="22"> <img src="img/tags/fixed.svg" height="22"> <img src="img/tags/removed.svg" height="22">
 
+## 3.24.2 · 30 ноября 2026
+
+<img src="img/tags/improved.svg" alt="Улучшено" height="22">
+
+- Убраны остатки старой версии для Windows — ядро приложения стало чуть проще, на телефоне всё работает как раньше
+
 ## 3.24.1 · 17 ноября 2026
 
 <img src="img/tags/fixed.svg" alt="Исправлено" height="22">
@@ -735,10 +741,6 @@
 <img src="img/tags/changed.svg" alt="Изменено" height="22">
 
 - Уведомление «Доступна версия» сразу запускает обновление, а не открывает браузер
-
-<img src="img/tags/removed.svg" alt="Удалено" height="22">
-
-- Версия для Windows больше не развивается и убрана из описания
 
 ## 3.3.2 · 2 ноября 2026
 
