@@ -2,6 +2,12 @@
 
 <img src="img/tags/new.svg" height="22"> <img src="img/tags/improved.svg" height="22"> <img src="img/tags/changed.svg" height="22"> <img src="img/tags/fixed.svg" height="22"> <img src="img/tags/removed.svg" height="22">
 
+## 3.24.3 · 7 декабря 2026
+
+<img src="img/tags/improved.svg" alt="Улучшено" height="22">
+
+- Kill Switch — так теперь называется аварийный выключатель в «Настройках»: красный щит и понятная подпись «Блокировать интернет без туннеля»
+
 ## 3.24.2 · 30 ноября 2026
 
 <img src="img/tags/improved.svg" alt="Улучшено" height="22">

@@ -39,7 +39,6 @@ import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material.icons.rounded.Link
 import androidx.compose.material.icons.rounded.NewReleases
 import androidx.compose.material.icons.rounded.Lock
-import androidx.compose.material.icons.rounded.GppMaybe
 import androidx.compose.material.icons.rounded.Download
 import androidx.compose.material.icons.rounded.Memory
 import androidx.compose.material.icons.rounded.NotificationsActive
@@ -278,11 +277,11 @@ fun SettingsScreen(viewModel: MainViewModel, onOpenPage: (Page) -> Unit, onScanQ
             ) { InfoHint("IPv6", "Новый вид интернет-адресов. Если оператор его даёт, а сервер VPN — нет, часть сайтов может идти мимо VPN или не открываться. Не уверены — оставьте выключенным."); ApexSwitch(s.ipv6, { v -> viewModel.change { copy(ipv6 = v) } }) }
             GroupDivider()
             ListRow(
-                "Аварийный выключатель",
-                if (s.killSwitch) "Если VPN упадёт — интернет закроется, пока он не вернётся" else "Выключен",
-                leading = { tile(Icons.Rounded.GppMaybe) },
+                "Kill Switch",
+                if (s.killSwitch) "Включён — без VPN интернета не будет" else "Блокировать интернет без туннеля",
+                leading = { tile(Icons.Rounded.Shield, Apex.Bad) },
                 onClick = { viewModel.change(reload = false) { copy(killSwitch = !killSwitch) } },
-            ) { InfoHint("Аварийный выключатель", "Если VPN неожиданно упадёт, интернет закроется, пока VPN не переподключится. Так ни один запрос не уйдёт без защиты. Банки и скрытые приложения работают как обычно."); ApexSwitch(s.killSwitch, { v -> viewModel.change(reload = false) { copy(killSwitch = v) } }) }
+            ) { InfoHint("Kill Switch — аварийный выключатель", "Если VPN неожиданно упадёт, интернет закроется, пока VPN не переподключится. Так ни один запрос не уйдёт без защиты. Банки и скрытые приложения работают как обычно."); ApexSwitch(s.killSwitch, { v -> viewModel.change(reload = false) { copy(killSwitch = v) } }) }
         }
 
         // ── Надёжность ──
@@ -1249,7 +1248,7 @@ private val settingsSearch = listOf(
     SearchItem("Ядро", "conn", null, "xray sing-box"),
     SearchItem("Без серверов с рекламой", "conn", null, ""),
     SearchItem("IPv6", "conn", null, ""),
-    SearchItem("Аварийный выключатель", "conn", null, "kill switch интернет блок"),
+    SearchItem("Kill Switch", "conn", null, "аварийный выключатель kill switch интернет блок туннель"),
     SearchItem("Защита без перерывов", "conn", null, ""),
     SearchItem("Чтобы VPN не отключался", "conn", null, ""),
     SearchItem("Подключать при открытии", "conn", null, ""),
