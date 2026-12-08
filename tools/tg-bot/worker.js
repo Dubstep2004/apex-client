@@ -12,7 +12,7 @@
 //   OWNER_ID       — по желанию: ваш номер в Telegram (команды /draw, /contests);
 //   SUPPORT        — по желанию: ссылка поддержки (по умолчанию https://t.me/Apexx_support).
 // Привязка KV (Settings → Bindings → KV namespace) с именем APEX_KV — нужна только для конкурсов.
-// После сохранения откройте https://<ваш-worker>.workers.dev/setup?key=<WEBHOOK_SECRET> — бот начнёт отвечать.
+// После сохранения откройте https://<ваш-worker>.workers.dev/setup — бот начнёт отвечать (секретное слово в адресе больше не нужно).
 //
 // Тексты бота (приветствие, темы, слова, ответы, ссылка поддержки) редактируются в пульте:
 // Telegram → Настройка → «Тексты бота» → «Сохранить». Бот берёт их из docs/tg/bot.json на сайте
@@ -25,6 +25,11 @@
 //   его ответ на пересланное сообщение бот отправит человеку; счёт, какие темы спрашивают чаще.
 
 // ЧТО НОВОГО В БОТЕ (пульт показывает это в «Справка» → «Что нового» → «Бот»; V — версия, n/u/f — новое/улучшено/исправлено)
+// V|5.0|8 декабря 2026
+// f|Безопасность: команды из пульта подписаны вместе с содержимым и принимаются один раз — перехваченный запрос не подделать и не повторить (обновите бота и робота вместе)
+// f|Бонус за друзей: засчитывается только новый человек со своей действующей подпиской; не больше 3 бонусов в месяц, кнопка «+7 дней» начисляет один раз
+// f|«Не помогло» принимается только по своему вопросу и один раз; общий счётчик рекламы не принимает нереальные числа
+// u|Привязка бота: /setup без секретного слова в адресе; секреты сравниваются безопасно
 // V|4.9|17 ноября 2026
 // n|Панель внизу у людей: «📋 Темы», «💬 Мои вопросы» (ждёт ответа, отвечено с началом ответа или закрыт) и «🙋 Написать человеку»; выключается в «Возможности бота»
 // u|PRO-панель владельца: цветные кнопки, разделы по два в ряд, строка «🟢 Всё отвечено / 🔴 Ждут ответа», «🔄 Обновить»; внизу — «👑 Панель» и «📥 Вопросы»
@@ -585,7 +590,7 @@ async function checkInit(env, init) { // подпись Telegram: ключ = HMA
     const sec = await crypto.subtle.sign('HMAC', k1, enc.encode(env.BOT_TOKEN))
     const k2 = await crypto.subtle.importKey('raw', sec, { name: 'HMAC', hash: 'SHA-256' }, false, ['sign'])
     const sig = [...new Uint8Array(await crypto.subtle.sign('HMAC', k2, enc.encode(dcs)))].map(b => b.toString(16).padStart(2, '0')).join('')
-    if (sig !== hash) return null
+    if (!same(sig, hash)) return null
     return JSON.parse(p.get('user') || 'null')
   } catch { return null }
 }
@@ -669,7 +674,12 @@ async function onAdmin(env, cfg, cq, d) {
   if (act === 'hdel') { await kput(env, 'helpers', (await kget(env, 'helpers', [])).filter(h => +h.id !== +arg)); await kput(env, 'await:' + arg, null); await tg(env, 'sendMessage', { chat_id: +arg, text: 'Вы больше не помощник поддержки. Спасибо за помощь! 🙌', reply_markup: { remove_keyboard: true } }); return onAdmin(env, cfg, { ...cq, id: cq.id + 'x' }, 'ad:helpers') }
   if (act === 'rb') { // бонус за друзей: +N дней в Remnawave (N — из пульта)
     if (!remnaOn(env)) return adminScreen(env, cfg, chat, mid, `🎁 Панель подписок не подключена (REMNA_URL и REMNA_TOKEN в настройках бота). Начислите ${cfg.refBonus.days} дн. вручную в панели.`)
+    // Аудит H2: кнопка начисляет один раз (номер бонуса в кнопке), не больше 3 бонусов в месяц
+    const lvl = +d.split(':')[3] || 0, done = await kget(env, 'refr:' + arg, 0), mk = 'refm:' + arg + ':' + new Date().toISOString().slice(0, 7), month = await kget(env, mk, 0)
+    if (lvl && lvl <= done) return adminScreen(env, cfg, chat, mid, '✅ Этот бонус уже начислен — второй раз не начисляю.')
+    if (month >= 3) return adminScreen(env, cfg, chat, mid, '⚠️ Этому человеку уже начислено 3 бонуса в этом месяце — проверьте приглашения вручную.')
     const r = await giveBonus(env, arg, cfg.refBonus.days)
+    if (r.ok) { await kput(env, 'refr:' + arg, Math.max(done + 1, lvl)); await kput(env, mk, month + 1, 40 * 86400) }
     return adminScreen(env, cfg, chat, mid, r.ok ? `✅ Начислено +${cfg.refBonus.days} дн., подписка до ${r.until}. Человеку отправлено спасибо.` : '⚠️ Не получилось: ' + r.error + '. Начислите вручную в панели.')
   }
   if (act === 'pause') return pauseScreen(env, chat, mid)
@@ -955,6 +965,7 @@ async function onMessage(env, m) {
   if ((cmd === '/sub' || cmd === '/subscription') && cfg.features.sub) {
     if (!remnaOn(env)) return tg(env, 'sendMessage', { chat_id: m.chat.id, text: 'Проверка подписки пока не подключена. Срок подписки виден в приложении: Настройки → Подписка.' })
     let list; try { list = await subsOf(env, m.from.id) } catch (e) { await logErr(env, '/sub', e); return tg(env, 'sendMessage', { chat_id: m.chat.id, text: 'Не получилось проверить подписку — попробуйте позже или напишите в поддержку: ' + cfg.support }) }
+    { const rid = await kget(env, 'ref:' + m.from.id, null); if (rid && list.length) await refCheck(env, cfg, rid).catch(() => {}) } // друг оформил подписку — проверим бонус пригласившему
     if (!list.length) return tg(env, 'sendMessage', { chat_id: m.chat.id, text: 'Подписка на этот Telegram не найдена 🤔 Если вы оформляли её с другого аккаунта — проверьте в приложении: Настройки → Подписка.', reply_markup: after(cfg, en) })
     const ST = { ACTIVE: '✅ активна', EXPIRED: '⏰ закончилась', DISABLED: '⛔ отключена', LIMITED: '📶 закончился трафик' }
     return tg(env, 'sendMessage', { chat_id: m.chat.id, text: '📅 Ваша подписка\n\n' + list.map(u => { const exp = Date.parse(u.expireAt), left = Math.ceil((exp - now()) / 86400000); return `${ST[u.status] || u.status || '—'}\nДо: ${exp ? new Date(exp).toLocaleDateString('ru', { timeZone: 'Europe/Moscow', day: 'numeric', month: 'long', year: 'numeric' }) : '—'}${left > 0 ? ` (осталось ${left} дн.)` : ''}\nТрафик: ${gb(u.usedTrafficBytes || u.userTraffic?.usedTrafficBytes || 0)}${+u.trafficLimitBytes ? ' из ' + gb(u.trafficLimitBytes) : ' (без лимита)'}` }).join('\n\n') + '\n\nПродлить — через поддержку: ' + cfg.support })
@@ -996,15 +1007,15 @@ async function onMessage(env, m) {
       return tg(env, 'sendMessage', { chat_id: m.chat.id, text: en ? `👋 Hi! You came from the app, version ${v}.${old ? `\n⬆️ There is a newer one — ${last}: ${SITE}/update/` : ''}\nChoose a topic or describe the problem — I will pass it to support.` : `👋 Здравствуйте! Вы из приложения, версия ${v}.${old ? `\n⬆️ Есть новее — ${last}: ${SITE}/update/` : ''}\nВыберите тему или опишите проблему — передам в поддержку.`, reply_markup: menu(cfg, en, owner) })
     }
     if (arg && /^ref_\d+$/.test(arg) && cfg.features.invite && String(m.from.id) !== arg.slice(4)) {
-      const k = 'ref:' + m.from.id
-      if (!(await kget(env, k, null))) { await kput(env, k, arg.slice(4)); const rc = await kget(env, 'refc', {}), rid = arg.slice(4); rc[rid] = (rc[rid] || 0) + 1; await kput(env, 'refc', rc)
-        // Бонус за друзей: каждые 3 приглашённых — владельцу кнопка «+7 дней» (начисляет только он)
-        const rb = cfg.refBonus
-        if (cfg.features.refbonus && env.OWNER_ID && rc[rid] % rb.every === 0) {
-          const c = await kget(env, 'u:' + rid, null), nm = c?.un ? '@' + c.un : c?.name || 'Человек ' + rid
-          if (rb.auto && remnaOn(env)) { const r = await giveBonus(env, rid, rb.days); await tg(env, 'sendMessage', { chat_id: env.OWNER_ID, text: r.ok ? `🎁 ${nm} пригласил ${rc[rid]} друзей — начислил +${rb.days} дн., подписка до ${r.until}` : `🎁 ${nm} пригласил ${rc[rid]} друзей, но начислить не вышло: ${r.error}`, reply_markup: { inline_keyboard: [[{ text: '👤 Карточка', callback_data: 'ad:uc:' + rid }]] } }) }
-          else await tg(env, 'sendMessage', { chat_id: env.OWNER_ID, text: `🎁 ${nm} пригласил уже ${rc[rid]} друзей. Начислить бонус?`, reply_markup: { inline_keyboard: [[{ text: `🎁 +${rb.days} дней подписки`, callback_data: 'ad:rb:' + rid }], [{ text: '👤 Карточка', callback_data: 'ad:uc:' + rid }]] } })
-        } }
+      // Аудит H2: засчитываем только того, кто пришёл в бота впервые (карточка создана только что) и только раз;
+      // бонус — за друзей со своей действующей подпиской (refCheck), а не за любые аккаунты Telegram
+      const k = 'ref:' + m.from.id, c = await kget(env, 'u:' + m.from.id, null), fresh = !env.APEX_KV || !c || now() - (c.first || 0) < 120000
+      if (fresh && !(await kget(env, k, null))) {
+        const rid = arg.slice(4); await kput(env, k, rid)
+        const rc = await kget(env, 'refc', {}); rc[rid] = (rc[rid] || 0) + 1; await kput(env, 'refc', rc)
+        const fl = await kget(env, 'refl:' + rid, []); if (!fl.includes(m.from.id) && fl.length < 500) { fl.push(m.from.id); await kput(env, 'refl:' + rid, fl) }
+        await refCheck(env, cfg, rid)
+      }
     }
     if (owner && cfg.features.admin && !arg) { // карточка владельца: одна, с цифрами; кнопку «🛠 Админ» внизу ставим один раз
       await newKb(env, m.chat.id)
@@ -1086,6 +1097,30 @@ async function remna(env, path, init = {}) {
   return (await r.json()).response
 }
 async function subsOf(env, tid) { const r = await remna(env, '/api/users/by-telegram-id/' + (+tid)); return (Array.isArray(r) ? r : r ? [r] : []).slice(0, 3) }
+// Бонус за друзей (аудит H2). Считаются друзья со своей действующей подпиской в Remnawave (проверено — запоминаем);
+// без Remnawave — владелец решает сам, с пометкой «не проверено». Не больше 3 бонусов в месяц одному человеку.
+async function refCheck(env, cfg, rid) {
+  const rb = cfg.refBonus
+  if (!cfg.features.refbonus || !env.OWNER_ID) return
+  const fl = await kget(env, 'refl:' + rid, []), ok = new Set(await kget(env, 'refok:' + rid, []))
+  if (remnaOn(env)) for (const f of fl.filter(f => !ok.has(f)).slice(0, 20)) {
+    try { if ((await subsOf(env, f)).some(u => Date.parse(u.expireAt) > now() && u.status !== 'DISABLED')) ok.add(f) } catch { break }
+  }
+  if (remnaOn(env)) await kput(env, 'refok:' + rid, [...ok])
+  const paid = remnaOn(env) ? ok.size : fl.length, done = await kget(env, 'refr:' + rid, 0), want = Math.floor(paid / rb.every)
+  const mk = 'refm:' + rid + ':' + new Date().toISOString().slice(0, 7), month = await kget(env, mk, 0)
+  if (want <= done || month >= 3) return
+  const c = await kget(env, 'u:' + rid, null), nm = c?.un ? '@' + c.un : c?.name || 'Человек ' + rid
+  const note = remnaOn(env) ? `${paid} друзей с подпиской` : `${paid} приглашённых (подписку бот проверить не может — Remnawave не подключена)`
+  if (rb.auto && remnaOn(env)) {
+    const r = await giveBonus(env, rid, rb.days)
+    if (r.ok) { await kput(env, 'refr:' + rid, done + 1); await kput(env, mk, month + 1, 40 * 86400) }
+    return tg(env, 'sendMessage', { chat_id: env.OWNER_ID, text: r.ok ? `🎁 ${nm}: ${note} — начислил +${rb.days} дн., подписка до ${r.until}` : `🎁 ${nm}: ${note}, но начислить не получилось: ${r.error}` })
+  }
+  if ((await kget(env, 'rbask:' + rid, 0)) >= done + 1) return // уже спросили про этот бонус
+  await kput(env, 'rbask:' + rid, done + 1)
+  return tg(env, 'sendMessage', { chat_id: env.OWNER_ID, text: `🎁 ${nm}: ${note}. Начислить бонус?`, reply_markup: { inline_keyboard: [[{ text: `🎁 +${rb.days} дней подписки`, callback_data: 'ad:rb:' + rid + ':' + (done + 1) }], [{ text: '👤 Карточка', callback_data: 'ad:uc:' + rid }]] } })
+}
 async function giveBonus(env, tid, days) { // +N дней к подписке в Remnawave и спасибо человеку
   try {
     const [u] = await subsOf(env, tid); if (!u?.uuid) return { error: 'у человека нет подписки на его Telegram — начислите вручную' }
@@ -1279,7 +1314,24 @@ async function seal(secret, obj) { // AES-GCM, ключ = SHA-256('apex-bot:' + 
   const iv = crypto.getRandomValues(new Uint8Array(12)), ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, new TextEncoder().encode(JSON.stringify(obj))))
   const b64 = a => btoa(String.fromCharCode(...a)); return { i: b64(iv), c: b64(ct) }
 }
-const okSig = async (env, req) => { const ts = +req.headers.get('x-ts'), sig = req.headers.get('x-sig') || ''; return Math.abs(now() - ts) < 300000 && sig.length === 64 && sig === await hmac(env.WEBHOOK_SECRET, String(ts)) }
+// Сравнение секретов за одно и то же время (аудит L2): по времени ответа не подобрать слово по буквам
+function same(a, b) { a = String(a ?? ''); b = String(b ?? ''); let d = a.length ^ b.length; for (let i = 0; i < Math.max(a.length, b.length); i++) d |= (a.charCodeAt(i) || 0) ^ (b.charCodeAt(i) || 0); return d === 0 }
+const sha256hex = async t => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)))].map(b => b.toString(16).padStart(2, '0')).join('')
+const seenSig = new Map() // одноразовость подписи в памяти (сервер — всегда; Cloudflare — в пределах экземпляра + KV для действий)
+// Аудит H1: подпись робота — от времени, адреса и содержимого запроса (v2). Чужое содержимое с перехваченной подписью
+// не пройдёт, повтор того же запроса — тоже. Старая подпись (только от времени) больше не принимается.
+async function okSig(env, req, body, once) {
+  const ts = +req.headers.get('x-ts'), sig = String(req.headers.get('x-sig') || '').toLowerCase()
+  if (!(Math.abs(now() - ts) < 300000) || !/^[0-9a-f]{64}$/.test(sig)) return false
+  const want = await hmac(env.WEBHOOK_SECRET, `v2\n${ts}\nPOST\n${new URL(req.url).pathname}\n${await sha256hex(body)}`)
+  if (!same(sig, want)) return false
+  for (const [k, t] of seenSig) if (now() - t > 600000) seenSig.delete(k)
+  if (seenSig.has(sig)) return false
+  seenSig.set(sig, now())
+  if (once && env.APEX_KV) { if (await env.APEX_KV.get('nonce:' + sig)) return false; await env.APEX_KV.put('nonce:' + sig, '1', { expirationTtl: 600 }) }
+  return true
+}
+const jsonOf = t => { try { return JSON.parse(t || '{}') } catch { return {} } }
 
 export const ALLOWED = ['message', 'callback_query', 'poll', 'channel_post', 'edited_channel_post'] // 3.2: посты канала — для новостей на сайте
 export { FEATURES, FEAT_NAMES, FEAT_GROUPS, CONFIG_URL, adsFlush } // для меню сервера (apex → «Функции бота»)
@@ -1294,11 +1346,14 @@ export default {
       if (req.method !== 'POST') return new Response('{}', { status: 405, headers: H })
       const cfg = await config(env); if (!cfg.features.adstats) return new Response('{"off":1}', { headers: H })
       let b = {}; try { b = JSON.parse((await req.text()).slice(0, 500)) } catch {}
-      const day = String(b.day || ''), dev = String(b.dev || '').replace(/[^a-f0-9]/g, '').slice(0, 16), ads = Math.min(Math.max(parseInt(b.ads, 10) || 0, 0), 50000)
+      // Аудит M4: реалистичный предел — 5000 рекламных запросов в день с одного телефона (больше — обрезаем)
+      const day = String(b.day || ''), dev = String(b.dev || '').replace(/[^a-f0-9]/g, '').slice(0, 16), ads = Math.min(Math.max(parseInt(b.ads, 10) || 0, 0), 5000)
       const today = new Date().toISOString().slice(0, 10), yest = new Date(now() - 86400000).toISOString().slice(0, 10)
       if (!/^\d{4}-\d{2}-\d{2}$/.test(day) || ![today, yest, new Date(now() - 2 * 86400000).toISOString().slice(0, 10)].includes(day) || dev.length < 8) return new Response('{"error":"bad"}', { status: 400, headers: H }) // день телефона — по его часам: ±сутки
       // Копим в памяти и пишем в KV не чаще раза в минуту: на Cloudflare бесплатно ~1000 записей в день
-      const buf = adsBuf[day] ||= {}; buf[dev] = Math.max(buf[dev] || 0, ads)
+      const buf = adsBuf[day] ||= {}
+      if (!(dev in buf) && Object.keys(buf).length >= 5000) return new Response('{"ok":1}', { headers: H }) // память между записями — не больше 5000 телефонов
+      buf[dev] = Math.max(buf[dev] || 0, ads)
       if (now() - adsFlushAt > 60000 || !env.APEX_KV?.list) await adsFlush(env)
       return new Response('{"ok":1}', { headers: H })
     }
@@ -1314,37 +1369,40 @@ export default {
     if (url.protocol === 'https:' && url.pathname === '/tg' && pubOrigin !== url.origin) { // запоминаем свой https-адрес для админ-панели
       if (!pubOrigin) pubOrigin = await kget(env, 'origin', ''); if (pubOrigin !== url.origin) { pubOrigin = url.origin; await kput(env, 'origin', url.origin) } }
     // Однократная настройка: адрес бота для Telegram
+    // Аудит L1: секретное слово в адресе не нужно — /setup только привязывает бота к этому же адресу (повторно — безвредно)
     if (url.pathname === '/setup') {
-      if (url.searchParams.get('key') !== env.WEBHOOK_SECRET) return new Response('Неверный ключ', { status: 403 })
-      const r = await tg(env, 'setWebhook', { url: url.origin + '/tg', secret_token: env.WEBHOOK_SECRET, allowed_updates: ALLOWED, drop_pending_updates: true })
+      const r = await tg(env, 'setWebhook', { url: url.origin + '/tg', secret_token: env.WEBHOOK_SECRET, allowed_updates: ALLOWED, drop_pending_updates: false })
       return new Response(r.ok ? 'Готово! Бот отвечает. Напишите ему /start' : 'Telegram: ' + r.description, { headers: { 'content-type': 'text/plain; charset=utf-8' } })
     }
     // Итоги конкурса — зовёт робот GitHub (секреты BOT_WORKER_URL и BOT_WORKER_KEY)
     if (url.pathname === '/api/draw' && req.method === 'POST') {
-      if (req.headers.get('x-key') !== env.WEBHOOK_SECRET && !await okSig(env, req)) return json({ error: 'forbidden' }, 403)
-      const b = await req.json().catch(() => ({}))
+      const raw = await req.text()
+      if (!await okSig(env, req, raw, true)) return json({ error: 'forbidden' }, 403)
+      const b = jsonOf(raw)
       return json(await draw(env, b.cid, b.n))
     }
     // Данные для пульта и ответы из пульта — зовёт робот GitHub; подпись HMAC по времени, ответ зашифрован
     if (url.pathname === '/api/data' && req.method === 'POST') {
-      if (!await okSig(env, req)) return json({ error: 'forbidden' }, 403)
+      if (!await okSig(env, req, await req.text(), false)) return json({ error: 'forbidden' }, 403)
       return json(await seal(env.WEBHOOK_SECRET, await dataExport(env)))
     }
     if (url.pathname === '/api/admin' && req.method === 'POST') { // управление людьми из пульта (через робота)
-      if (!await okSig(env, req)) return json({ error: 'forbidden' }, 403)
-      const b = await req.json().catch(() => ({}))
+      const raw = await req.text()
+      if (!await okSig(env, req, raw, true)) return json({ error: 'forbidden' }, 403)
+      const b = jsonOf(raw)
       return json(await userAction(env, String(b.act || ''), b.uid, b.text))
     }
     if (url.pathname === '/api/reply' && req.method === 'POST') {
-      if (!await okSig(env, req)) return json({ error: 'forbidden' }, 403)
-      const b = await req.json().catch(() => ({})), cfg = await config(env), q = (await kget(env, 'q', [])).find(x => x.id === +b.qid)
+      const raw = await req.text()
+      if (!await okSig(env, req, raw, true)) return json({ error: 'forbidden' }, 403)
+      const b = jsonOf(raw), cfg = await config(env), q = (await kget(env, 'q', [])).find(x => x.id === +b.qid)
       if (!q) return json({ error: 'вопрос не найден' })
       const r = await sendToUser(env, cfg, q.uid, String(b.text || '').slice(0, 4000), q.id)
       if (r.ok) await markAnswered(env, q.id, 'пульт')
       return json(r.ok ? { ok: true } : { error: r.description || 'не отправилось' })
     }
     if (url.pathname === '/tg' && req.method === 'POST') {
-      if (req.headers.get('x-telegram-bot-api-secret-token') !== env.WEBHOOK_SECRET) return new Response('forbidden', { status: 403 })
+      if (!same(req.headers.get('x-telegram-bot-api-secret-token'), env.WEBHOOK_SECRET)) return new Response('forbidden', { status: 403 })
       const u = await req.json().catch(() => ({}))
       try {
         if (u.message) await onMessage(env, u.message)
@@ -1377,10 +1435,15 @@ export default {
             await tg(env, 'answerCallbackQuery', { callback_query_id: cq.id, text: r.ok ? '✅ Отправлено' : '⚠️ ' + (r.description || 'не отправилось'), show_alert: !r.ok })
           }
           else if (d.startsWith('fb:')) { // «Помогло?»
-            const [, ok, qid] = d.split(':'), l = await kget(env, 'fbk', []); l.push({ ok: ok === '1', qid: +qid, at: now() }); await kput(env, 'fbk', l.slice(-300))
+            // Аудит M3: нажатие можно подделать своим клиентом — принимаем только по своему вопросу и один раз
+            const [, ok, qid] = d.split(':'), l = await kget(env, 'fbk', []), mine = (await kget(env, 'q', [])).some(x => x.id === +qid && +x.uid === +cq.from.id)
+            if (!mine || l.some(f => f.qid === +qid)) { await tg(env, 'answerCallbackQuery', { callback_query_id: cq.id, text: 'Спасибо! 🙌' }); if (cq.message) await tg(env, 'editMessageReplyMarkup', { chat_id: cq.message.chat.id, message_id: cq.message.message_id, reply_markup: { inline_keyboard: [] } }); }
+            else {
+            l.push({ ok: ok === '1', qid: +qid, at: now() }); await kput(env, 'fbk', l.slice(-300))
             await tg(env, 'answerCallbackQuery', { callback_query_id: cq.id, text: ok === '1' ? 'Спасибо! 🙌' : 'Жаль 😔 Напишите, что не так — передам поддержке' })
             if (ok !== '1' && env.OWNER_ID) await tg(env, 'sendMessage', { chat_id: env.OWNER_ID, text: '👎 Ответ не помог: ' + who({ username: cq.from.username, name: cq.from.first_name }) })
             if (cq.message) await tg(env, 'editMessageReplyMarkup', { chat_id: cq.message.chat.id, message_id: cq.message.message_id, reply_markup: { inline_keyboard: [] } })
+            }
           }
           else if (d.startsWith('qz:')) { // викторина
             const [, i, j, sc] = d.split(':').map(Number), q = QUIZ[i]; await tg(env, 'answerCallbackQuery', { callback_query_id: cq.id, text: q && j === q[2] ? '✅ Верно!' : '❌ Не совсем' })

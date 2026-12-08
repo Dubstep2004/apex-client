@@ -5,7 +5,7 @@ name: Проверка пульта и страниц
 on:
   push:
     branches: [main]
-    paths: ['docs/**', 'tests/check-pages.js', 'tests/check-bot.mjs', 'tools/tg-bot/**', '.github/workflows/pages-check.yml']
+    paths: ['docs/**', 'tests/check-pages.js', 'tests/check-bot.mjs', 'tests/check-security.mjs', 'tools/tg-bot/**', 'scripts/tg_channel.py', '.github/workflows/pages-check.yml']
   schedule:
     - cron: '41 4 * * *'
   workflow_dispatch:
@@ -25,5 +25,7 @@ jobs:
           npx playwright install --with-deps chromium
       - name: Проверить бота и меню сервера
         run: node tests/check-bot.mjs
+      - name: Проверить безопасность бота (аудит)
+        run: node tests/check-security.mjs
       - name: Проверить пульт и приглашение
         run: node tests/check-pages.js

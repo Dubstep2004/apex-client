@@ -48,6 +48,7 @@ import androidx.compose.material.icons.rounded.QrCode2
 import androidx.compose.material.icons.rounded.DeleteSweep
 import androidx.compose.material.icons.rounded.DataUsage
 import androidx.compose.material.icons.rounded.SmartToy
+import androidx.compose.material.icons.rounded.Key
 import androidx.compose.material.icons.rounded.Notifications
 import androidx.compose.material.icons.automirrored.rounded.HelpOutline
 import androidx.compose.material.icons.rounded.Code
@@ -365,6 +366,20 @@ fun SettingsScreen(viewModel: MainViewModel, onOpenPage: (Page) -> Unit, onScanQ
                 leading = { tile(Icons.Rounded.SmartToy) },
                 onClick = { viewModel.change(reload = false) { copy(automation = !automation) } },
             ) { ApexSwitch(s.automation, { v -> viewModel.change(reload = false) { copy(automation = v) } }) }
+            if (s.automation) {
+                // Аудит L4: ключ для Tasker/MacroDroid — нажмите, чтобы скопировать
+                GroupDivider()
+                ListRow(
+                    "Ключ автоматизации",
+                    "${s.automationKey} — добавьте в Tasker как extra key",
+                    leading = { tile(Icons.Rounded.Key) },
+                    onClick = {
+                        val cm = context.getSystemService(android.content.Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
+                        cm.setPrimaryClip(android.content.ClipData.newPlainText("APEX", s.automationKey))
+                        android.widget.Toast.makeText(context, "Ключ скопирован", android.widget.Toast.LENGTH_SHORT).show()
+                    },
+                ) { Chevron() }
+            }
             GroupDivider()
             ListRow(
                 "Проверка утечек",

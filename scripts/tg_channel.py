@@ -317,16 +317,21 @@ def bot_cred(slot=1):
 
 
 def bot_api(path, body, slot=1):
-    """2.40: запрос к боту (Cloudflare или свой сервер) — подпись HMAC от слова BOT_WORKER_KEY по времени, без самого слова.
-    Адрес может быть и http:// (свой сервер): данные бота зашифрованы, слово по сети не идёт."""
+    """2.40: запрос к боту (Cloudflare или свой сервер) — подпись HMAC от слова BOT_WORKER_KEY, без самого слова.
+    С аудита (H1) подпись охватывает время, адрес и содержимое (v2) и принимается ботом один раз."""
     import hmac as _h, hashlib as _hl
     wurl, wkey = bot_cred(slot); wurl = wurl.rstrip('/')
     if not (re.match(r'^https?://', wurl) and len(wkey) >= 12): raise TgError(('нет секретов BOT_WORKER_URL и BOT_WORKER_KEY' if slot == 1 else f'нет секретов BOT{slot}_URL и BOT{slot}_KEY') + ' — «Связь с пультом» в меню сервера, затем «Настройки бота» в пульте')
+    # Аудит H1: подпись v2 — от времени, адреса и содержимого запроса; бот принимает каждую подпись один раз.
+    # Само слово по сети не идёт (и по https тоже). Адрес http:// работает, но тексты ответов видны в сети — лучше https.
     ts = str(int(datetime.datetime.now(datetime.timezone.utc).timestamp() * 1000))
-    sig = _h.new(wkey.encode(), ts.encode(), _hl.sha256).hexdigest()
-    req = urllib.request.Request(wurl + path, json.dumps(body).encode(), {'x-ts': ts, 'x-sig': sig, 'x-key': wkey if wurl.startswith('https://') else '', 'content-type': 'application/json', 'User-Agent': 'APEX-robot'})
+    data = json.dumps(body).encode()
+    upath = urllib.parse.urlparse(wurl + path).path
+    msg = f'v2\n{ts}\nPOST\n{upath}\n{_hl.sha256(data).hexdigest()}'
+    sig = _h.new(wkey.encode(), msg.encode(), _hl.sha256).hexdigest()
+    req = urllib.request.Request(wurl + path, data, {'x-ts': ts, 'x-sig': sig, 'content-type': 'application/json', 'User-Agent': 'APEX-robot'})
     try: return json.load(urllib.request.urlopen(req, timeout=30))
-    except urllib.error.HTTPError as e: raise TgError(f'бот ответил {e.code}')
+    except urllib.error.HTTPError as e: raise TgError('бот не принял подпись — обновите бота (меню APEX ШТАБ → «Обновить всё» или «Применить к боту в Cloudflare» в пульте)' if e.code == 403 else f'бот ответил {e.code}')
     except Exception as e: raise TgError(f'бот не отвечает ({type(e).__name__})')
 
 

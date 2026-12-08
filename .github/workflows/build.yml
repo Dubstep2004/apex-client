@@ -163,6 +163,11 @@ jobs:
             exit 1
           fi
 
+      # Аудит M2: файл ключа подписи не лежит на диске дольше, чем нужен
+      - name: Remove signing key
+        if: always()
+        run: rm -f "$RUNNER_TEMP/apex.jks"
+
       - name: Collect APK
         id: apk
         run: |
@@ -231,7 +236,8 @@ jobs:
       # Прямая ссылка на .apk (не zip) — на странице Releases
       - name: GitHub Release
         if: github.event_name != 'pull_request'
-        uses: softprops/action-gh-release@v2
+        # Аудит M2: сторонний модуль — по точному отпечатку (v2.6.2), подмена метки v2 не подействует
+        uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65 # v2.6.2
         with:
           tag_name: v${{ steps.apk.outputs.name }}
           name: APEX CLIENT ${{ steps.apk.outputs.name }}

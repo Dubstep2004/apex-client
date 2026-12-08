@@ -2,6 +2,16 @@
 
 <img src="img/tags/new.svg" height="22"> <img src="img/tags/improved.svg" height="22"> <img src="img/tags/changed.svg" height="22"> <img src="img/tags/fixed.svg" height="22"> <img src="img/tags/removed.svg" height="22">
 
+## 3.24.4 · 8 декабря 2026
+
+<img src="img/tags/improved.svg" alt="Улучшено" height="22">
+
+- Сборка приложения защищена надёжнее: ключ подписи удаляется сразу после сборки
+
+<img src="img/tags/fixed.svg" alt="Исправлено" height="22">
+
+- Безопасность: «Автоматизация» (Tasker, MacroDroid) теперь работает только с ключом из настроек — чужие приложения на телефоне не смогут выключить VPN
+
 ## 3.24.3 · 7 декабря 2026
 
 <img src="img/tags/improved.svg" alt="Улучшено" height="22">

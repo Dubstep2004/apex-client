@@ -40,6 +40,12 @@ class AutomationActivity : Activity() {
             toast("APEX CLIENT: включите «Автоматизацию» в настройках")
             return
         }
+        // Аудит L4: без ключа из настроек любое приложение на телефоне могло бы выключить VPN
+        val key = AppSettings.value.automationKey
+        if (key.isEmpty() || i.getStringExtra("key")?.trim() != key) {
+            toast("APEX CLIENT: нужен ключ автоматизации — Настройки → «Автоматизация»")
+            return
+        }
         val status = VpnState.status.value
         val on = status == VpnStatus.Started || status == VpnStatus.Starting || status == VpnStatus.Paused || status == VpnStatus.Blocked
         when (action) {

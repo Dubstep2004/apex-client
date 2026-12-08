@@ -67,6 +67,7 @@ object HelpTopics {
             "Настройки → «Автоматизация» → включите.",
             "В Tasker/MacroDroid: действие «Запустить активность» (Send Intent → Activity), пакет com.apexvpn.client.",
             "Действия: com.apexvpn.client.CONNECT, com.apexvpn.client.DISCONNECT, com.apexvpn.client.TOGGLE.",
+            "Обязательно добавьте extra key = ключ из Настройки → «Ключ автоматизации» (без него команда не сработает).",
             "Сервер: в CONNECT добавьте extra server = название сервера (например «Германия») или auto.",
         )),
         HelpTopic("💌", "Ссылка-приглашение", "invite", listOf(

@@ -149,6 +149,8 @@ data class Settings(
     val shield3d: Boolean = true,
     // 426. Разрешить управление из Tasker / MacroDroid
     val automation: Boolean = false,
+    /** Аудит L4: ключ, без которого Tasker/MacroDroid (и чужие приложения) не управляют VPN */
+    val automationKey: String = "",
     // 413. Считать трафик по приложениям
     val appTraffic: Boolean = true,
     // Стабильный автопилот: не выбирать серверы России и обхода LTE
@@ -196,7 +198,7 @@ object AppSettings {
             sp.edit { putString("json_broken_${System.currentTimeMillis()}", raw) }
         }
         val loaded = (parsed ?: Settings(refreshHours = Prefs.updateIntervalHours)).let { it.copy(refreshHours = snapRefresh(it.refreshHours)) }
-        _state.value = if (loaded.sharePass.isEmpty()) loaded.copy(sharePass = randomPassword()) else loaded
+        _state.value = withKeys(loaded)
         // 3.11.1: «Обновлять шаблон автоматически» включено у всех (один раз; потом — как выберет пользователь)
         if (!sp.getBoolean("hide_auto_on", false)) {
             _state.value = _state.value.copy(hideTemplateAuto = true)
@@ -220,7 +222,7 @@ object AppSettings {
     /** Восстановить из резервной копии; false — файл не подошёл. */
     fun importJson(o: JSONObject): Boolean {
         val s = runCatching { fromJson(o) }.getOrNull() ?: return false
-        _state.value = if (s.sharePass.isEmpty()) s.copy(sharePass = randomPassword()) else s
+        _state.value = withKeys(s)
         Prefs.updateIntervalHours = _state.value.refreshHours
         save()
         return true
@@ -229,7 +231,7 @@ object AppSettings {
     /** 379. Все настройки по умолчанию; иконку оставляем, чтобы она не пропала с рабочего стола. */
     fun reset() {
         val keepIcon = _state.value.appIcon
-        _state.value = Settings(refreshHours = 12, appIcon = keepIcon, sharePass = randomPassword())
+        _state.value = withKeys(Settings(refreshHours = 12, appIcon = keepIcon, sharePass = randomPassword()))
         Prefs.updateIntervalHours = 12
         save()
     }
@@ -387,6 +389,10 @@ object AppSettings {
         return d.takeIf { ok }
     }
 
+    /** Пароль раздачи и ключ автоматизации — случайные, если их ещё нет */
+    private fun withKeys(s: Settings): Settings = s.let { if (it.sharePass.isEmpty()) it.copy(sharePass = randomPassword()) else it }
+        .let { if (it.automationKey.length < 8) it.copy(automationKey = randomPassword()) else it }
+
     fun randomPassword(): String {
         val chars = "abcdefghjkmnpqrstuvwxyz23456789"
         val r = SecureRandom()
@@ -424,7 +430,7 @@ object AppSettings {
         put("domainStrategy", s.domainStrategy); put("fakeDns", s.fakeDns)
         put("remoteDns", s.remoteDns.json()); put("directDns", s.directDns.json()); put("rulesSource", s.rulesSource)
         put("warp", s.warp); put("warpConfig", s.warpConfig); put("shieldBackdrop", s.shieldBackdrop); put("backdropStamp", s.backdropStamp); put("wallAuto", s.wallAuto); put("wallFx", s.wallFx); put("liveSpeed", s.liveSpeed); put("photoMotion", s.photoMotion)
-        put("iconStatus", s.iconStatus); put("animatedFlags", s.animatedFlags); put("task", s.task); put("hiddenApps", list(s.hiddenApps)); put("hideTemplateAuto", s.hideTemplateAuto); put("hideTemplateSkip", list(s.hideTemplateSkip)); put("secret", s.secretUnlocked); put("shield3d", s.shield3d); put("automation", s.automation); put("appTraffic", s.appTraffic); put("autoSkipSpecial", s.autoSkipSpecial); put("autoFavoritesOnly", s.autoFavoritesOnly); put("seasonal", s.seasonal); put("autoRules", AutoRule.listToJson(s.autoRules)); put("liveNotification", s.liveNotification); put("autoWhitelist", s.autoWhitelist)
+        put("iconStatus", s.iconStatus); put("animatedFlags", s.animatedFlags); put("task", s.task); put("hiddenApps", list(s.hiddenApps)); put("hideTemplateAuto", s.hideTemplateAuto); put("hideTemplateSkip", list(s.hideTemplateSkip)); put("secret", s.secretUnlocked); put("shield3d", s.shield3d); put("automation", s.automation); put("automationKey", s.automationKey); put("appTraffic", s.appTraffic); put("autoSkipSpecial", s.autoSkipSpecial); put("autoFavoritesOnly", s.autoFavoritesOnly); put("seasonal", s.seasonal); put("autoRules", AutoRule.listToJson(s.autoRules)); put("liveNotification", s.liveNotification); put("autoWhitelist", s.autoWhitelist)
         put("customAccent2", s.customAccent2); put("cdBase", s.cdBase); put("cdAccent", s.cdAccent); put("cdAccent2", s.cdAccent2); put("cdRadius", s.cdRadius); put("cdGlass", s.cdGlass); put("cdBorder", s.cdBorder); put("cdGlow", s.cdGlow); put("photoBlur", s.photoBlur); put("photoDim", s.photoDim); put("photoParallax", s.photoParallax); put("rulesAuto", s.rulesAuto); put("rulesHours", s.rulesHours); put("speedUnit", s.speedUnit); put("speedScale", s.speedScale); put("speedMulti", s.speedMulti); put("speedServer", s.speedServer); put("quicMode", s.quicMode); put("connectOnOpen", s.connectOnOpen)
         put("pingType", s.pingType); put("pingMode", s.pingMode); put("pingTimeout", s.pingTimeout); put("pingUrl", s.pingUrl); put("pingGood", s.pingGood); put("pingOk", s.pingOk); put("pingView", s.pingView); put("autoMode", s.autoMode); put("modeColors", s.modeColors); put("directCountries", list(s.directCountries)); put("connLog", s.connLog); put("greeting", s.greeting)
     }
@@ -534,6 +540,7 @@ object AppSettings {
             secretUnlocked = o.optBoolean("secret", d.secretUnlocked),
             shield3d = o.optBoolean("shield3d", d.shield3d),
             automation = o.optBoolean("automation", d.automation),
+            automationKey = o.optString("automationKey", d.automationKey),
             appTraffic = o.optBoolean("appTraffic", d.appTraffic),
             autoSkipSpecial = o.optBoolean("autoSkipSpecial", d.autoSkipSpecial),
             autoFavoritesOnly = o.optBoolean("autoFavoritesOnly", d.autoFavoritesOnly),

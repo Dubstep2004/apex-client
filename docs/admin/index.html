@@ -1,6 +1,9 @@
 <!doctype html>
 <html lang="ru">
 <head>
+<!-- Аудит M1: свои скрипты только с этой страницы; никаких внешних скриптов, плагинов, форм и подмены базового адреса -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' https:; connect-src 'self' https:; frame-src 'self' https://dubstep2004.github.io; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
@@ -582,9 +585,9 @@
     <p>Баннеры, серверы, объявления и обновления для всех пользователей — без новой версии приложения.</p>
     <label class="f" for="token">Токен GitHub</label>
     <input id="token" type="password" autocomplete="off" placeholder="github_pat_…">
-    <label class="f" for="newPin">Придумайте PIN для этого телефона</label>
-    <input id="newPin" class="pin" type="password" inputmode="numeric" maxlength="8" placeholder="••••" autocomplete="new-password">
-    <p class="help">4–8 цифр. Токен сохранится в браузере зашифрованным, без PIN им не воспользоваться.</p>
+    <label class="f" for="newPin">Придумайте пароль пульта для этого устройства</label>
+    <input id="newPin" class="pin" type="password" maxlength="64" placeholder="не короче 8 знаков" autocomplete="new-password">
+    <p class="help">Не короче 8 знаков — лучше буквы и цифры. Токен сохранится в браузере зашифрованным, без пароля им не воспользоваться.</p>
     <button class="btn go" id="loginBtn">Войти</button>
     <details><summary>Где взять токен</summary>
       <ol>
@@ -602,11 +605,11 @@
 <div class="login" id="unlock" hidden>
   <div class="card">
     <img src="icon.svg" alt="">
-    <h1>Введите PIN</h1>
+    <h1>Введите пароль пульта</h1>
     <p>Пульт заблокирован. Токен хранится в этом браузере зашифрованным.</p>
-    <input id="pin" class="pin" type="password" inputmode="numeric" maxlength="8" placeholder="••••" autocomplete="current-password">
+    <input id="pin" class="pin" type="password" maxlength="64" placeholder="••••••••" autocomplete="current-password">
     <button class="btn go" id="unlockBtn">Открыть</button>
-    <button class="linkbtn" id="forgot">Забыли PIN? Войти заново с токеном</button>
+    <button class="linkbtn" id="forgot">Забыли пароль? Войти заново с токеном</button>
     <p class="ver" data-panel-ver></p>
   </div>
 </div>
@@ -1000,7 +1003,7 @@
             <div class="rowx"><button class="btn quiet small" id="botKeyGen" type="button">Создать слово</button><input id="botKey" readonly placeholder="здесь появится слово" style="flex:1;min-width:0"></div>
             <div class="note" style="margin-top:6px">• по желанию <code>OWNER_ID</code> — ваш номер в Telegram (узнать у @userinfobot): команды /draw и /contests.</div></li>
           <li>Для конкурсов: Storage → KV → Create namespace <code>apex-bot</code>; затем в Worker → Settings → Bindings → KV namespace, имя <code>APEX_KV</code>.</li>
-          <li>Откройте в браузере <code>https://apex-bot.&lt;ваше-имя&gt;.workers.dev/setup?key=СЛОВО</code> — увидите «Готово! Бот отвечает».</li>
+          <li>Откройте в браузере <code>https://apex-bot.&lt;ваше-имя&gt;.workers.dev/setup</code> — увидите «Готово! Бот отвечает».</li>
           <li>Для итогов конкурсов по расписанию — секреты GitHub (как TG_BOT_TOKEN): <code>BOT_WORKER_URL</code> = адрес Worker (https://…workers.dev) и <code>BOT_WORKER_KEY</code> = то же слово.</li>
         </ol>
         </details>
@@ -1206,7 +1209,7 @@
         <p class="note">Для второго человека: в этом браузере остаются только «Обзор», «Баннеры», «Объявление», «Telegram» и «Справка» — серверы, обновления и настройки скрыты.</p>
         <label class="sw"><div class="t"><b>Режим помощника в этом браузере</b><span>Выключается здесь же</span></div><span class="tog"><input type="checkbox" id="helperOn"><i></i></span></label>
         <p class="help">Это удобство, а не защита: настоящие права даёт GitHub. Помощнику — свой токен: github.com → Settings → Developer settings → Fine-grained tokens → только репозиторий apex-client → <b>Contents: Read and write</b> (без Secrets и Actions). Тогда он не увидит и не изменит секреты, а все его сохранения видны в «Истории» с его именем.</p></div>
-      <p class="lead">Как пользоваться пультом, выпускать версии и что делать, если что-то не работает. Обновлено 7 декабря 2026 · приложение 3.24.3 · пульт 2.47.</p>
+      <p class="lead">Как пользоваться пультом, выпускать версии и что делать, если что-то не работает. Обновлено 8 декабря 2026 · приложение 3.24.4 · пульт 2.48.</p>
       <div class="helptools">
         <input id="hq" type="search" placeholder="Найти в справке, например «техработы»" aria-label="Найти в справке" autocomplete="off">
         <button class="btn quiet small" id="hOpen" type="button">Развернуть всё</button>
@@ -1222,7 +1225,7 @@
       <div class="block"><h2>🏷 Новое название: APEX CLIENT</h2>
         <p>С версии <b>3.19.1</b> приложение называется <b>APEX CLIENT</b> (было APEX VPN), с 3.19.2 репозиторий — <b>github.com/Dubstep2004/apex-client</b> (был apex-vpn), с 3.19.3 файлы — <code>apex-client-&lt;версия&gt;.apk</code>.</p>
         <div class="tbl"><table>
-          <tr><td>Пульт</td><td><a href="https://dubstep2004.github.io/apex-client/admin/" target="_blank" rel="noopener">dubstep2004.github.io/apex-client/admin/</a> — тот же PIN и токен. Ярлык на телефоне добавьте заново с нового адреса</td></tr>
+          <tr><td>Пульт</td><td><a href="https://dubstep2004.github.io/apex-client/admin/" target="_blank" rel="noopener">dubstep2004.github.io/apex-client/admin/</a> — тот же пароль пульта и токен. Ярлык на телефоне добавьте заново с нового адреса</td></tr>
           <tr><td>Старые ссылки</td><td>…/apex-vpn/admin/ и …/apex-vpn/invite/ сами открывают новые адреса, ссылка подписки в приглашениях сохраняется</td></tr>
           <tr><td>Версии до 3.19.3</td><td>Обновление в один клик <b>не сработает</b> — откроется страница версии, файл скачивается вручную один раз. Дальше снова само. Можно повесить баннер «Обновитесь вручную»</td></tr>
           <tr><td>Старые релизы</td><td>«Обновления» → «Переименовать все версии»: названия, описания и файлы apex-vpn-… → apex-client-…</td></tr>
@@ -1241,7 +1244,7 @@
             <text x="381" y="22" fill="var(--warn)" font-size="11.5">1–15 минут</text>
           </g><defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--dim)"/></marker></defs>
         </svg><figcaption>Новую версию приложения для этого выпускать не нужно.</figcaption></figure>
-        <p><b>Вход:</b> первый раз — токен GitHub и PIN из 4–8 цифр, дальше только PIN. Токен хранится только в этом браузере, зашифрованный PIN-ом.</p>
+        <p><b>Вход:</b> первый раз — токен GitHub и пароль пульта (не короче 8 знаков), дальше только пароль. Токен хранится только в этом браузере, зашифрованный PIN-ом.</p>
         <div class="tbl"><table>
           <tr><td>Название</td><td>В шапке — APEX CLIENT, версия пульта и приложения. Иконка «щит с ползунками» — на вкладке браузера и на главном экране телефона (Chrome → ⋮ → «Добавить на главный экран»)</td></tr>
           <tr><td>Меню и поиск</td><td>Вкладки разложены по группам (на телефоне — нижнее меню). ✏️ возле поиска — свой порядок вкладок (перетаскиванием за ⠿ или ↑↓) и скрытие редких. Поиск (Ctrl+K) находит вкладку, поле и <b>содержимое</b>: тексты баннеров, серверы, объявление, обои. Ctrl+S — сохранить, клавиши <b>1–9</b> — вкладки, <b>?</b> — список клавиш</td></tr>
@@ -1435,6 +1438,7 @@
         <div class="nwkind" id="nwKind" role="group" aria-label="Сортировка"><button type="button" class="pill on" data-k="">Все</button><button type="button" class="pill" data-k="n">🟢 Новое</button><button type="button" class="pill" data-k="u">🟣 Улучшено</button><button type="button" class="pill" data-k="f">🔵 Исправлено</button></div>
         <div id="nwOther" hidden></div>
         <div class="tbl" id="nwPult"><table id="pultLog">
+          <tr data-k="f"><td>2.48</td><td>Безопасность (аудит): вместо PIN из цифр — пароль пульта не короче 8 знаков и стойкое шифрование токена (старый PIN попросит сменить один раз); защита страницы от чужих скриптов; токен без шифрования из старых версий стирается.</td></tr>
           <tr data-k="n"><td>2.47</td><td>«📊 Общий счётчик рекламы» (адрес бота и итог по дням, приложение 3.24.0); «Новости канала» на визитке — вкл/выкл. «Скрыть VPN»: удобный список приложений с названиями, разделами, поиском и сортировкой, добавление по ссылке Google Play. «Сборка баз»: что изменилось в последней сборке, сортировка «сначала изменившиеся». Поиск находит свои сайты и базы. «🚫 Свой список блокировки» и «✅ Белый список» — у всех (приложение 3.23.0). Время сборки баз на GitHub — до двух раз в день, по МСК. «Функции» по разделам: «Экстренное выключение», «🔄 Автообновление баз» (вкл/выкл у всех, как часто проверять, «⚡ Обновить базы у всех сейчас»), «🧱 Какие базы включены», «🏭 Сборка баз на GitHub» (когда собраны, статус робота, «Собрать сейчас», список баз с сортировкой)</td></tr>
           <tr data-k="n"><td>2.46</td><td>Telegram → «Бот в личке» → «👥 Пользователи бота»: сколько их, поиск и фильтры (заблокированные, без рассылок, новые), кнопки — написать, забанить и разбанить, отписать, удалить данные</td></tr>
           <tr data-k="n"><td>2.45</td><td>Функции бота: «🛠 Панель админа на кнопках» — включается и выключается здесь, в /settings и в меню сервера</td></tr>
@@ -1570,7 +1574,7 @@
 
 <script>
 'use strict'
-const PANEL_VERSION = '2.47', PANEL_DATE = '17 ноября 2026'
+const PANEL_VERSION = '2.48', PANEL_DATE = '8 декабря 2026'
 const OWNER = 'Dubstep2004', REPO = 'apex-client', BRANCH = 'main'
 const APP = 'docs/config/app.json', SUB = 'docs/config/subscription.json', HIDE = 'docs/templates/hide-vpn.json', SITE = 'docs/config/site.json', WALLS = 'docs/config/wallpapers.json'
 let walls = [], wallsSaved = ''
@@ -1674,18 +1678,19 @@ document.querySelectorAll('[data-panel-ver]').forEach(el => (el.textContent = '�
 // ── Токен под PIN (PBKDF2 + AES-GCM, всё в браузере)
 const te = new TextEncoder(), td = new TextDecoder()
 const b2s = b => btoa(String.fromCharCode(...new Uint8Array(b))), s2b = s => Uint8Array.from(atob(s), c => c.charCodeAt(0))
-async function pinKey(pin, salt) {
+async function pinKey(pin, salt, iter) {
   const base = await crypto.subtle.importKey('raw', te.encode(pin), 'PBKDF2', false, ['deriveKey'])
-  return crypto.subtle.deriveKey({ name: 'PBKDF2', salt, iterations: 250000, hash: 'SHA-256' }, base, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt'])
+  return crypto.subtle.deriveKey({ name: 'PBKDF2', salt, iterations: iter || 250000, hash: 'SHA-256' }, base, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt'])
 }
 async function seal(tok, pin) {
   const salt = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12))
-  const ct = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, await pinKey(pin, salt), te.encode(tok))
-  store('apex_admin_vault', JSON.stringify({ s: b2s(salt), i: b2s(iv), c: b2s(ct) })); store('apex_admin_token', null)
+  // Аудит M1: пароль не короче 8 знаков и 600 000 повторов PBKDF2 (рекомендация OWASP) — перебор украденной копии очень долгий
+  const ct = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, await pinKey(pin, salt, 600000), te.encode(tok))
+  store('apex_admin_vault', JSON.stringify({ s: b2s(salt), i: b2s(iv), c: b2s(ct), n: 600000 })); store('apex_admin_token', null)
 }
 async function unseal(pin) {
   const v = JSON.parse(load('apex_admin_vault'))
-  return td.decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: s2b(v.i) }, await pinKey(pin, s2b(v.s)), s2b(v.c)))
+  return td.decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: s2b(v.i) }, await pinKey(pin, s2b(v.s), v.n), s2b(v.c)))
 }
 
 // ── GitHub
@@ -2320,13 +2325,23 @@ async function enter() {
 async function login() {
   const t = $('token').value.trim(), pin = $('newPin').value.trim()
   if (!t) return toast('Вставьте токен', false)
-  if (!/^\d{4,8}$/.test(pin)) return toast('PIN — от 4 до 8 цифр', false)
+  if (pin.length < 8 || /^(.)\1+$/.test(pin)) return toast('Пароль пульта — не короче 8 знаков (не одна и та же цифра)', false)
   token = t
   try { await enter(); await seal(t, pin); $('token').value = ''; $('newPin').value = '' }
   catch (e) { token = ''; $('app').hidden = true; $('login').hidden = false; toast('Не удалось войти: ' + e.message, false) }
 }
 async function unlock() {
-  try { token = await unseal($('pin').value.trim()); $('pin').value = '' } catch { $('pin').value = ''; return toast('Неверный PIN', false) }
+  const pin = $('pin').value.trim()
+  try { token = await unseal(pin); $('pin').value = '' } catch { $('pin').value = ''; return toast('Неверный пароль', false) }
+  // Аудит M1: старый короткий PIN или старое шифрование — один раз просим новый пароль и перешифровываем токен
+  const v = JSON.parse(load('apex_admin_vault') || '{}')
+  if (pin.length < 8 || (v.n || 0) < 600000) {
+    for (let i = 0; i < 3; i++) {
+      const np = (prompt('Пульт стал защищённее: придумайте новый пароль — не короче 8 знаков (буквы и цифры). Его будете вводить вместо PIN.') || '').trim()
+      if (np.length >= 8 && !/^(.)\1+$/.test(np)) { await seal(token, np); toast('✅ Новый пароль сохранён'); break }
+      if (!np) break
+    }
+  }
   try { await enter() } catch (e) { toast('Не удалось войти: ' + e.message, false); if (e.status === 401) logout() }
 }
 function lock() { token = ''; $('app').hidden = true; $('savebar').classList.remove('show', 'idle'); $('unlock').hidden = false; $('pin').focus() }
@@ -4150,8 +4165,10 @@ $('presetList').onclick = e => {
   if (d) guarded(d, async () => { const x = presets[+d.dataset.pd]; if (!confirm('Удалить вид «' + x.name + '»?')) return; presets.splice(+d.dataset.pd, 1); await savePresets('Пульт: удалён вид визитки «' + x.name + '»') })
 }
 
-// Старт: зашифрованный токен — экран PIN; старый незашифрованный — подставить и попросить PIN
-if (load('apex_admin_vault')) { $('unlock').hidden = false } else { $('login').hidden = false; const old = load('apex_admin_token'); if (old) $('token').value = old }
+// Старт: зашифрованный токен — экран пароля
+// Аудит L7: токен без шифрования (старые версии пульта) больше не подставляем — стираем
+store('apex_admin_token', null)
+if (load('apex_admin_vault')) { $('unlock').hidden = false } else { $('login').hidden = false }
 </script>
 </body>
 </html>

@@ -67,7 +67,15 @@ async function dragRow(p, rowSel, from, to) { // перетащить строк
     const p = await b.newPage({ viewport: { width, height: 900 } }); const W = 'Пульт ' + width
     watch(p, W); await github(p); p.on('dialog', d => d.accept())
     await p.goto('http://localhost:8199/admin/')
-    await p.fill('#token', 'github_pat_test'); await p.fill('#newPin', '1234'); await p.click('#loginBtn'); await p.waitForTimeout(1500)
+    // Аудит M1: короткий PIN из цифр больше не принимается; на странице есть защита от чужих скриптов (CSP)
+    if (width === 390) {
+      await p.fill('#token', 'github_pat_test'); await p.fill('#newPin', '1234'); await p.click('#loginBtn'); await p.waitForTimeout(400)
+      if (!(await p.isVisible('#login'))) bad(W, 'вход с коротким PIN 1234 разрешён')
+      const csp = await p.$eval('meta[http-equiv="Content-Security-Policy"]', m => m.content).catch(() => '')
+      if (!/script-src 'self' 'unsafe-inline'/.test(csp) || !/object-src 'none'/.test(csp)) bad(W, 'нет защиты от чужих скриптов (CSP)')
+      if (await p.evaluate(() => localStorage.getItem('apex_admin_token'))) bad(W, 'токен лежит без шифрования')
+    }
+    await p.fill('#token', 'github_pat_test'); await p.fill('#newPin', 'apex-test-pass'); await p.click('#loginBtn'); await p.waitForTimeout(1500)
     if (await p.isHidden('#app')) bad(W, 'не открылся после входа')
     const tabs = await p.evaluate(() => TABS.map(t => t[0]))
     for (const t of tabs) { await p.evaluate(id => showTab(id), t); await p.waitForTimeout(150); await edges(p, W + ' → ' + t) }
@@ -327,7 +335,7 @@ async function dragRow(p, rowSel, from, to) { // перетащить строк
     // Упавшая проверка → красная полоса
     globalThis.CI_FAIL = true
     const f = await b.newPage({ viewport: { width, height: 900 } }); watch(f, W + ' (сборка упала)'); await github(f)
-    await f.goto('http://localhost:8199/admin/'); await f.fill('#token', 'github_pat_test'); await f.fill('#newPin', '1234'); await f.click('#loginBtn'); await f.waitForTimeout(1500)
+    await f.goto('http://localhost:8199/admin/'); await f.fill('#token', 'github_pat_test'); await f.fill('#newPin', 'apex-test-pass'); await f.click('#loginBtn'); await f.waitForTimeout(1500)
     if (await f.isHidden('#ciwarn')) bad(W, 'нет красной полосы, когда проверка упала')
     globalThis.CI_FAIL = false; await f.close()
     // Приглашение: без подписки и с подпиской

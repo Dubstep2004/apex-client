@@ -144,7 +144,7 @@ if (port > 0 && process.env.WEBHOOK_SECRET) {
         res.writeHead(r.status, Object.fromEntries(r.headers)).end(await r.text()); return
       }
       if (!(['/api/data', '/api/reply', '/api/draw', '/api/admin'].includes(req.url) && req.method === 'POST')) { res.writeHead(404).end(); return }
-      const h = {}; for (const k of ['x-key', 'x-ts', 'x-sig']) h[k] = String(req.headers[k] || '')
+      const h = {}; for (const k of ['x-ts', 'x-sig']) h[k] = String(req.headers[k] || '') // аудит H1: только подпись v2, слово по сети не ходит
       const r = await worker.fetch(new Request('http://localhost' + req.url, { method: 'POST', headers: { ...h, 'content-type': 'application/json' }, body: Buffer.concat(chunks) }), env)
       res.writeHead(r.status, { 'content-type': 'application/json' }).end(await r.text())
     } catch { try { res.writeHead(500).end() } catch {} }

@@ -194,11 +194,21 @@ if (/\d{6,}:[A-Za-z0-9_-]{30,}/.test((r.stdout || '') + (r.stderr || ''))) fail(
   const port = 18000 + Math.floor(Math.random() * 1000), key = 'secretword123456'
   const srv = spawn(process.execPath, ['--import', m3, path.join(BOT, 'server.js')], { env: { ...process.env, BOT_TOKEN: '123456:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA', BOT_DATA: d3, WEBHOOK_SECRET: key, BOT_PORT: String(port), BOT_HOST: '127.0.0.1' } })
   await new Promise(r => setTimeout(r, 2500))
-  const call = (k, p = '/api/data') => { const ts = String(Date.now()); return fetch(`http://127.0.0.1:${port}${p}`, { method: 'POST', headers: { 'x-ts': ts, 'x-sig': crypto.createHmac('sha256', k).update(ts).digest('hex') }, body: '{}' }) }
+  // Подпись v2 (аудит H1): время + адрес + содержимое; как в scripts/tg_channel.py
+  const sign = (k, p, body, ts = String(Date.now())) => ({ 'x-ts': ts, 'x-sig': crypto.createHmac('sha256', k).update(`v2\n${ts}\nPOST\n${p}\n${crypto.createHash('sha256').update(body).digest('hex')}`).digest('hex') })
+  const call = (k, p = '/api/data', body = '{}') => fetch(`http://127.0.0.1:${port}${p}`, { method: 'POST', headers: sign(k, p, body), body })
   try {
     const bad = await call('wrong-word-000000'); if (bad.status !== 403) fail('связь с пультом: чужая подпись принята (' + bad.status + ')')
     const nosig = await fetch(`http://127.0.0.1:${port}/api/data`, { method: 'POST', body: '{}' }); if (nosig.status !== 403) fail('связь с пультом: запрос без подписи принят')
     const other = await fetch(`http://127.0.0.1:${port}/tg`, { method: 'POST', body: '{}' }); if (other.status !== 404) fail('связь с пультом: открыт лишний адрес /tg')
+    // Аудит H1: старая подпись (только от времени) больше не принимается
+    { const ts = String(Date.now()); const old = await fetch(`http://127.0.0.1:${port}/api/data`, { method: 'POST', headers: { 'x-ts': ts, 'x-sig': crypto.createHmac('sha256', key).update(ts).digest('hex') }, body: '{}' }); if (old.status !== 403) fail('связь с пультом: старая подпись без содержимого принята') }
+    // Перехваченная подпись с чужим содержимым и повтор того же запроса — отказ
+    { const h = sign(key, '/api/admin', '{"act":"ban","uid":7}')
+      const tamper = await fetch(`http://127.0.0.1:${port}/api/admin`, { method: 'POST', headers: h, body: '{"act":"msg","uid":7,"text":"оплатите тут"}' }); if (tamper.status !== 403) fail('связь с пультом: подпись подошла к чужому содержимому')
+      const first = await fetch(`http://127.0.0.1:${port}/api/admin`, { method: 'POST', headers: h, body: '{"act":"ban","uid":7}' }); if (first.status !== 200) fail('связь с пультом: честный запрос не прошёл (' + first.status + ')')
+      const again = await fetch(`http://127.0.0.1:${port}/api/admin`, { method: 'POST', headers: h, body: '{"act":"ban","uid":7}' }); if (again.status !== 403) fail('связь с пультом: повтор того же запроса принят')
+      const other = sign(key, '/api/data', '{"act":"ban","uid":7}'); const wrongPath = await fetch(`http://127.0.0.1:${port}/api/admin`, { method: 'POST', headers: other, body: '{"act":"ban","uid":7}' }); if (wrongPath.status !== 403) fail('связь с пультом: подпись для другого адреса принята') }
     const box = await (await call(key)).json()
     const k = crypto.createHash('sha256').update('apex-bot:' + key).digest(), raw = Buffer.from(box.c, 'base64')
     const dc = crypto.createDecipheriv('aes-256-gcm', k, Buffer.from(box.i, 'base64')); dc.setAuthTag(raw.subarray(-16))
@@ -279,7 +289,7 @@ fs.rmSync(tmp, { recursive: true, force: true })
   if (await ads({ day, dev: 'abcdef1234567890', ads: 120 }) !== 200 || await ads({ day, dev: 'abcdef1234567890', ads: 150 }) !== 200 || await ads({ day, dev: '0011223344556677', ads: 999999 }) !== 200) fail('счётчик рекламы: не принял')
   if (await ads({ day: '2020-01-01', dev: 'abcdef1234567890', ads: 5 }) !== 400 || await ads({ day, dev: 'x', ads: 5 }) !== 400) fail('счётчик рекламы: принял мусор')
   await (await import(path.join(BOT, 'worker.js') + '?app')).adsFlush(env) // бот пишет в KV раз в минуту — дописываем остаток
-  { const st = JSON.parse(mem['adst:' + day]).d; if (st.abcdef1234567890 !== 150 || st['0011223344556677'] !== 50000) fail('счётчик рекламы: неверный подсчёт ' + JSON.stringify(st)) }
+  { const st = JSON.parse(mem['adst:' + day]).d; if (st.abcdef1234567890 !== 150 || st['0011223344556677'] !== 5000) fail('счётчик рекламы: неверный подсчёт ' + JSON.stringify(st)) }
   // мини-приложение выключено (по умолчанию): старая кнопка «📱 APEX» у человека убирается один раз и незаметно
   { const sent2 = [], mem2 = {}, env2 = { ...env, APEX_KV: { get: async k => mem2[k] ?? null, put: async (k, v) => { mem2[k] = String(v) }, delete: async k => { delete mem2[k] }, list: async () => ({ keys: [] }) } }
     globalThis.fetch = async (u, i) => { const m = String(u).split('/').pop(); if (String(u).includes('api.telegram.org')) { sent2.push([m, i?.body ? JSON.parse(i.body) : {}]); if (m === 'editMessageText' && JSON.parse(i.body).message_id === 555) return new Response(JSON.stringify({ ok: false, description: 'Bad Request: there is no text in the message to edit' })); return new Response(JSON.stringify({ ok: true, result: { message_id: 77, username: 'test_bot' } })) } return new Response('{}', { status: 404 }) }
