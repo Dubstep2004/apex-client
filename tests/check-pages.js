@@ -64,7 +64,8 @@ async function dragRow(p, rowSel, from, to) { // перетащить строк
   const b = await chromium.launch()
   for (const width of [390, 1366]) {
     // Пульт: вход, все вкладки, сохранение
-    const p = await b.newPage({ viewport: { width, height: 900 } }); const W = 'Пульт ' + width
+    // CSP пульта мешает служебным проверкам Playwright — обходим её в тестовом браузере; сама CSP проверяется ниже по тегу
+    const p = await b.newPage({ viewport: { width, height: 900 }, bypassCSP: true }); const W = 'Пульт ' + width
     watch(p, W); await github(p); p.on('dialog', d => d.accept())
     await p.goto('http://localhost:8199/admin/')
     // Аудит M1: короткий PIN из цифр больше не принимается; на странице есть защита от чужих скриптов (CSP)
@@ -334,7 +335,7 @@ async function dragRow(p, rowSel, from, to) { // перетащить строк
     await p.close()
     // Упавшая проверка → красная полоса
     globalThis.CI_FAIL = true
-    const f = await b.newPage({ viewport: { width, height: 900 } }); watch(f, W + ' (сборка упала)'); await github(f)
+    const f = await b.newPage({ viewport: { width, height: 900 }, bypassCSP: true }); watch(f, W + ' (сборка упала)'); await github(f)
     await f.goto('http://localhost:8199/admin/'); await f.fill('#token', 'github_pat_test'); await f.fill('#newPin', 'apex-test-pass'); await f.click('#loginBtn'); await f.waitForTimeout(1500)
     if (await f.isHidden('#ciwarn')) bad(W, 'нет красной полосы, когда проверка упала')
     globalThis.CI_FAIL = false; await f.close()
