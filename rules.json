@@ -1,0 +1,64 @@
+{
+ "updated": 1797130914,
+ "prevUpdated": 1796960253,
+ "changes": {
+  "ads-hagezi.srs": {
+   "was": 173743,
+   "now": 174716
+  },
+  "geoip-ru.srs": {
+   "was": 10909,
+   "now": 10924
+  },
+  "geosite-category-ads-all.srs": {
+   "was": 912,
+   "now": 918
+  },
+  "threats-hagezi.srs": {
+   "was": 128888,
+   "now": 125960
+  }
+ },
+ "files": {
+  "ads-hagezi.srs": {
+   "sha256": "322bc2459b8cffe7c50f79d1970686b4410246a6039066f26ba5c5d18a490a48",
+   "size": 1386685,
+   "count": 174716
+  },
+  "geoip-ru.srs": {
+   "sha256": "77bc1d9328af24e5e79cac3e0c6e6964695a7049c4d65e4beea858f0845595eb",
+   "size": 51341,
+   "count": 10924
+  },
+  "geosite-category-ads-all.srs": {
+   "sha256": "09ee1b95769b26b8f7efc636f53026d9dc80ce22444221e848bc6602044f70c4",
+   "size": 8266,
+   "count": 918
+  },
+  "geosite-category-betting-ru.srs": {
+   "sha256": "b76c504667ef9cdf7476b779cb97071b4a47ceaba19d651c9b6af85f991d2ac3",
+   "size": 219,
+   "count": 13
+  },
+  "geosite-category-porn.srs": {
+   "sha256": "e0aab44ff5f34e2ea0141fdd009205ca1bd94efb515f5cb90b43c4fb4a1cab15",
+   "size": 51205,
+   "count": 6661
+  },
+  "geosite-category-ru.srs": {
+   "sha256": "767c150c9cdf53e231eb5f8801c022f0932edc420bbb2acac4381e3ed548ef96",
+   "size": 9167,
+   "count": 1168
+  },
+  "ru-inside.srs": {
+   "sha256": "367afcc91be1290d80c0fd346a166fe6ea31e8050f3567362bf7aad361fbbef1",
+   "size": 3249,
+   "count": 434
+  },
+  "threats-hagezi.srs": {
+   "sha256": "812a789bdf4a9933e5a2a148ddd661110d4a99c36014419e9ed2fc87b985d24c",
+   "size": 925263,
+   "count": 125960
+  }
+ }
+}
