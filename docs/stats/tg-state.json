@@ -576,24 +576,20 @@
    "at": "2026-12-08T17:42"
   }
  ],
- "vat": 1797558506904,
+ "vat": 1797578282459,
  "cfg_sha": "3a62fdc4bb1e8b516c8a9a60b06a4bddba55698b",
  "digest": "2026-46",
  "bot": {
-  "at": 1797558506904,
-  "ok": true,
-  "mode": "server",
-  "user": "APEXCLIENT2026_bot",
+  "at": 1797578282459,
+  "ok": false,
+  "mode": "",
+  "user": "",
   "pending": 0,
-  "err": "",
+  "err": "Telegram не принял токен бота: <urlopen error [Errno 104] Connection reset by peer>",
   "errAt": 0,
   "alive": null
  },
  "botHist": [
-  [
-   1796857600633,
-   1
-  ],
   [
    1796901280519,
    1
@@ -653,7 +649,11 @@
   [
    1797547464604,
    1
+  ],
+  [
+   1797578282459,
+   0
   ]
  ],
- "botsync": 1797558506904
+ "botsync": 1797578282459
 }
