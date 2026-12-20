@@ -588,12 +588,12 @@
  "cfg_sha": "3a62fdc4bb1e8b516c8a9a60b06a4bddba55698b",
  "digest": "2026-46",
  "bot": {
-  "at": 1797773873616,
-  "ok": true,
-  "mode": "server",
-  "user": "APEXCLIENT2026_bot",
+  "at": 1797800071855,
+  "ok": false,
+  "mode": "",
+  "user": "",
   "pending": 0,
-  "err": "",
+  "err": "Telegram не принял токен бота: <urlopen error [Errno 101] Network is unreachable>",
   "errAt": 0,
   "alive": null
  },
@@ -673,7 +673,11 @@
   [
    1797773873616,
    1
+  ],
+  [
+   1797800071855,
+   0
   ]
  ],
- "botsync": 1797789309453
+ "botsync": 1797800071855
 }
