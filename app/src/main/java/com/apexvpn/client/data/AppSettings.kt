@@ -50,6 +50,8 @@ data class Settings(
     val holidayLook: Boolean = true,
     /** 3.25: порядок иконок в «Оформлении»: new — новые сверху, old — старые сверху, name — по названию */
     val iconSort: String = "new",
+    /** 3.26: делиться выбором иконки и оформления (анонимно, раз в день) */
+    val shareLook: Boolean = true,
     /** 3.25: человек сам выбрал тип пинга — тип по умолчанию из пульта его не меняет */
     val pingTypeSet: Boolean = false,
     val wifiRules: Boolean = false,
@@ -440,7 +442,7 @@ object AppSettings {
         put("warp", s.warp); put("warpConfig", s.warpConfig); put("shieldBackdrop", s.shieldBackdrop); put("backdropStamp", s.backdropStamp); put("wallAuto", s.wallAuto); put("wallFx", s.wallFx); put("liveSpeed", s.liveSpeed); put("photoMotion", s.photoMotion)
         put("iconStatus", s.iconStatus); put("animatedFlags", s.animatedFlags); put("task", s.task); put("hiddenApps", list(s.hiddenApps)); put("hideTemplateAuto", s.hideTemplateAuto); put("hideTemplateSkip", list(s.hideTemplateSkip)); put("secret", s.secretUnlocked); put("shield3d", s.shield3d); put("automation", s.automation); put("automationKey", s.automationKey); put("appTraffic", s.appTraffic); put("autoSkipSpecial", s.autoSkipSpecial); put("autoFavoritesOnly", s.autoFavoritesOnly); put("seasonal", s.seasonal); put("autoRules", AutoRule.listToJson(s.autoRules)); put("liveNotification", s.liveNotification); put("autoWhitelist", s.autoWhitelist)
         put("customAccent2", s.customAccent2); put("cdBase", s.cdBase); put("cdAccent", s.cdAccent); put("cdAccent2", s.cdAccent2); put("cdRadius", s.cdRadius); put("cdGlass", s.cdGlass); put("cdBorder", s.cdBorder); put("cdGlow", s.cdGlow); put("photoBlur", s.photoBlur); put("photoDim", s.photoDim); put("photoParallax", s.photoParallax); put("rulesAuto", s.rulesAuto); put("rulesHours", s.rulesHours); put("speedUnit", s.speedUnit); put("speedScale", s.speedScale); put("speedMulti", s.speedMulti); put("speedServer", s.speedServer); put("quicMode", s.quicMode); put("connectOnOpen", s.connectOnOpen)
-        put("pingType", s.pingType); put("pingTypeSet", s.pingTypeSet); put("appIconSet", s.appIconSet); put("holidayLook", s.holidayLook); put("iconSort", s.iconSort); put("pingMode", s.pingMode); put("pingTimeout", s.pingTimeout); put("pingUrl", s.pingUrl); put("pingGood", s.pingGood); put("pingOk", s.pingOk); put("pingView", s.pingView); put("autoMode", s.autoMode); put("modeColors", s.modeColors); put("directCountries", list(s.directCountries)); put("connLog", s.connLog); put("greeting", s.greeting)
+        put("pingType", s.pingType); put("pingTypeSet", s.pingTypeSet); put("appIconSet", s.appIconSet); put("holidayLook", s.holidayLook); put("iconSort", s.iconSort); put("shareLook", s.shareLook); put("pingMode", s.pingMode); put("pingTimeout", s.pingTimeout); put("pingUrl", s.pingUrl); put("pingGood", s.pingGood); put("pingOk", s.pingOk); put("pingView", s.pingView); put("autoMode", s.autoMode); put("modeColors", s.modeColors); put("directCountries", list(s.directCountries)); put("connLog", s.connLog); put("greeting", s.greeting)
     }
 
     private fun fromJson(o: JSONObject): Settings {
@@ -491,6 +493,7 @@ object AppSettings {
             // Кто уже выбрал не стандартную иконку до 3.25 — считаем, что выбрал сам
             appIconSet = o.optBoolean("appIconSet", o.optString("appIcon", d.appIcon) != d.appIcon),
             holidayLook = o.optBoolean("holidayLook", d.holidayLook),
+            shareLook = o.optBoolean("shareLook", d.shareLook),
             iconSort = o.optString("iconSort", d.iconSort).takeIf { it in listOf("new", "old", "name") } ?: d.iconSort,
             // До 3.25: выбранный не TCP считаем выбором человека
             pingTypeSet = o.optBoolean("pingTypeSet", o.optString("pingType", d.pingType) != d.pingType),

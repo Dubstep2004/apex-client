@@ -1737,6 +1737,10 @@ private fun AppearancePage(viewModel: MainViewModel, onBack: () -> Unit) {
             ) {
                 ApexSwitch(s.holidayLook, { v -> viewModel.change(reload = false) { copy(holidayLook = v) } })
             }
+            GroupDivider()
+            ListRow("Делиться выбором (анонимно)", "Раз в день APEX узнаёт только, какие иконка и оформление выбраны, — без имени и номера") {
+                ApexSwitch(s.shareLook, { v -> viewModel.change(reload = false) { copy(shareLook = v) } })
+            }
         }
         Spacer(Modifier.height(10.dp))
         Group {

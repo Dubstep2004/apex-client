@@ -339,6 +339,31 @@
   section[data-tab=tg] > .catoff, section[data-tab] > .block.catoff { display: none !important; }
   .secf { display: flex; gap: 6px; flex-wrap: wrap; margin: 0 0 14px; } .secf .pill { font-size: 12.5px; padding: 5px 11px; } .secf .pill.on { background: var(--go1); color: var(--go-ink); border-color: transparent; }
   .tplmini { margin: 6px 0 6px; gap: 6px; } .tplmini .pill { font-size: 12.5px; padding: 4px 10px; }
+  /* 2.50: предпросмотр праздника и статистика иконок */
+  .lookdlg { width: min(720px, calc(100% - 24px)); }
+  .lkphones { display: flex; gap: 18px; justify-content: center; flex-wrap: wrap; margin: 10px 0; }
+  .lkphones figure { margin: 0; text-align: center; width: min-content; } .lkphones figcaption { font-size: 12.5px; color: var(--faint); margin-top: 6px; }
+  .lkph { box-sizing: border-box; position: relative; width: 220px; height: 440px; border-radius: 30px; border: 6px solid #111; overflow: hidden; box-shadow: 0 16px 40px var(--shadow); background: #0a0f1e; }
+  .lkph.lkhome { background: linear-gradient(160deg, #2b1055, #0b1d3a 55%, #0f3a4a); padding: 40px 16px; display: grid; grid-template-columns: repeat(4, 1fr); align-content: start; gap: 18px 8px; }
+  .lkph.lkhome .lkhi { display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 9.5px; color: #fff; text-shadow: 0 1px 2px #000; }
+  .lkph.lkhome .lkhi i { width: 40px; height: 40px; border-radius: 12px; background: #ffffff26; display: block; }
+  .lkph.lkhome .lkhi img { width: 40px; height: 40px; border-radius: 12px; display: block; }
+  .lkph.lkhome .lkhi.me img { outline: 2px solid #fff8; outline-offset: 2px; }
+  .lkph.lkapp canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .lkph .lkin { position: absolute; inset: 0; padding: 34px 14px; display: flex; flex-direction: column; align-items: center; gap: 14px; font-family: system-ui, sans-serif; }
+  .lkph .lkin > * { flex: none; }
+  .lkph .lkin .lkttl { align-self: flex-start; display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 14px; }
+  .lkph .lkin .lkttl img { width: 26px; height: 26px; border-radius: 7px; }
+  .lkph .lkin .lkshield { width: 120px; height: 120px; border-radius: 50%; margin-top: 30px; display: grid; place-items: center; font-size: 46px; box-shadow: 0 0 40px var(--glow, #fff3); }
+  .lkph .lkin .lkcard { width: 100%; border-radius: 18px; padding: 12px 14px; text-align: left; font-size: 12px; }
+  .lkph .lkin .lkcard b { display: block; font-size: 15px; }
+  .lkbars { display: grid; gap: 6px; margin: 6px 0 14px; }
+  .lkbar { display: grid; grid-template-columns: 28px minmax(0, 9em) 1fr auto; align-items: center; gap: 8px; font-size: 13px; }
+  .lkbar img, .lkbar .sw0 { width: 28px; height: 28px; border-radius: 8px; }
+  .lkbar span:nth-child(2) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .lkbar .bar { height: 10px; border-radius: 6px; background: var(--field); overflow: hidden; } .lkbar .bar i { display: block; height: 100%; background: var(--go2); border-radius: 6px; }
+  @media (max-width: 480px) { .lkph { width: 132px; height: 280px; border-width: 4px; border-radius: 24px; } .lkph.lkhome { padding: 26px 8px; gap: 12px 4px; } .lkph.lkhome .lkhi i, .lkph.lkhome .lkhi img { width: 30px; height: 30px; border-radius: 9px; } .lkph .lkin .lkshield { width: 84px; height: 84px; font-size: 32px; margin-top: 16px; } .lkphones { gap: 10px; } }
+  @media (max-width: 480px) { .lkph .lkin { padding: 24px 8px; gap: 8px; } .lkph .lkin .lkttl { font-size: 11px; } .lkph .lkin .lkcard { padding: 8px; font-size: 10px; border-radius: 12px; } .lkph .lkin .lkcard b { font-size: 12px; } .lkph.lkhome .lkhi { font-size: 7.5px; } .lkph.lkhome .lkhi i, .lkph.lkhome .lkhi img { width: 24px; height: 24px; border-radius: 7px; } .lkph .lkin .lkshield { width: 64px; height: 64px; font-size: 26px; } }
   /* 2.49: иконки и праздники */
   .iconsort { display: flex; gap: 8px; flex-wrap: wrap; margin: 6px 0 10px; }
   .iconpick { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 8px; margin-bottom: 10px; }
@@ -854,6 +879,7 @@
         <p class="help">Ставится тем, кто сам иконку не выбирал. Новые HD-иконки — сверху.</p>
         <div class="iconsort" id="lkSort" role="group" aria-label="Сортировка иконок"><button type="button" class="pill on" data-s="new">Новые сверху</button><button type="button" class="pill" data-s="old">Старые сверху</button><button type="button" class="pill" data-s="name">По названию</button></div>
         <div class="iconpick" id="lkIcons" role="radiogroup" aria-label="Иконка для всех"></div>
+        <div class="qact"><button type="button" class="btn quiet small" id="lkShow">👁 Показать на телефоне</button></div>
         <label class="sw"><div class="t"><b>Даже тем, кто выбрал свою</b><span>Принудительно у всех. Человек может выбрать свою снова только после того, как вы это выключите</span></div><span class="tog"><input type="checkbox" id="lkForce"><i></i></span></label>
       </div>
       <div class="block"><h2>🎉 Праздники по расписанию</h2>
@@ -861,6 +887,10 @@
         <div class="quick" id="lkTpls"></div>
         <div id="holidays"></div>
         <button class="btn quiet small" id="addHoliday" type="button">+ Добавить праздник</button>
+      </div>
+      <div class="block" id="lkStatsBlock"><h2>📊 Что выбирают</h2>
+        <p class="help">Сколько телефонов на какой иконке и оформлении за 30 дней — анонимно, только числа. Телефоны (3.26+) присылают выбор раз в день боту; нужен https-адрес бота («Функции» → счётчик рекламы) и связь бота с пультом.</p>
+        <div id="lkStats"><p class="note">Загружаем…</p></div>
       </div>
     </section>
 
@@ -1244,7 +1274,7 @@
         <p class="note">Для второго человека: в этом браузере остаются только «Обзор», «Баннеры», «Объявление», «Telegram» и «Справка» — серверы, обновления и настройки скрыты.</p>
         <label class="sw"><div class="t"><b>Режим помощника в этом браузере</b><span>Выключается здесь же</span></div><span class="tog"><input type="checkbox" id="helperOn"><i></i></span></label>
         <p class="help">Это удобство, а не защита: настоящие права даёт GitHub. Помощнику — свой токен: github.com → Settings → Developer settings → Fine-grained tokens → только репозиторий apex-client → <b>Contents: Read and write</b> (без Secrets и Actions). Тогда он не увидит и не изменит секреты, а все его сохранения видны в «Истории» с его именем.</p></div>
-      <p class="lead">Как пользоваться пультом, выпускать версии и что делать, если что-то не работает. Обновлено 21 декабря 2026 · приложение 3.25.1 · пульт 2.49.</p>
+      <p class="lead">Как пользоваться пультом, выпускать версии и что делать, если что-то не работает. Обновлено 21 декабря 2026 · приложение 3.26.0 · пульт 2.50.</p>
       <div class="helptools">
         <input id="hq" type="search" placeholder="Найти в справке, например «техработы»" aria-label="Найти в справке" autocomplete="off">
         <button class="btn quiet small" id="hOpen" type="button">Развернуть всё</button>
@@ -1474,6 +1504,7 @@
         <div class="nwkind" id="nwKind" role="group" aria-label="Сортировка"><button type="button" class="pill on" data-k="">Все</button><button type="button" class="pill" data-k="n">🟢 Новое</button><button type="button" class="pill" data-k="u">🟣 Улучшено</button><button type="button" class="pill" data-k="f">🔵 Исправлено</button></div>
         <div id="nwOther" hidden></div>
         <div class="tbl" id="nwPult"><table id="pultLog">
+          <tr data-k="n"><td>2.50</td><td>«🎨 Иконки и праздники»: «👁 Показать» — как будут выглядеть иконка на рабочем столе и оформление в приложении («Новый год» — живой, как в приложении); «📊 Что выбирают» — сколько телефонов на какой иконке и оформлении за 30 дней (анонимно, через бота 5.1)</td></tr>
           <tr data-k="n"><td>2.49</td><td>Новая вкладка «🎨 Иконки и праздники»: иконка приложения для всех (новые HD-иконки сверху, сортировка) и праздники по расписанию — иконка и оформление (в том числе «🎄 Новый год»), после даты «до» всё само возвращается; шаблоны праздников. В «Функциях» — «📶 Пинг серверов»: GET/HEAD без VPN и тип пинга по умолчанию</td></tr>
           <tr data-k="f"><td>2.48</td><td>Безопасность (аудит): вместо PIN из цифр — пароль пульта не короче 8 знаков и стойкое шифрование токена (старый PIN попросит сменить один раз); защита страницы от чужих скриптов; токен без шифрования из старых версий стирается.</td></tr>
           <tr data-k="n"><td>2.47</td><td>«📊 Общий счётчик рекламы» (адрес бота и итог по дням, приложение 3.24.0); «Новости канала» на визитке — вкл/выкл. «Скрыть VPN»: удобный список приложений с названиями, разделами, поиском и сортировкой, добавление по ссылке Google Play. «Сборка баз»: что изменилось в последней сборке, сортировка «сначала изменившиеся». Поиск находит свои сайты и базы. «🚫 Свой список блокировки» и «✅ Белый список» — у всех (приложение 3.23.0). Время сборки баз на GitHub — до двух раз в день, по МСК. «Функции» по разделам: «Экстренное выключение», «🔄 Автообновление баз» (вкл/выкл у всех, как часто проверять, «⚡ Обновить базы у всех сейчас»), «🧱 Какие базы включены», «🏭 Сборка баз на GitHub» (когда собраны, статус робота, «Собрать сейчас», список баз с сортировкой)</td></tr>
@@ -1569,6 +1600,16 @@
   <p class="help" id="holWhen"></p>
   <div class="acts"><button class="btn quiet" id="holNo">Отмена</button><button class="btn go" id="holOk">Включить праздник</button></div>
 </dialog>
+<dialog id="lookDlg" class="lookdlg" aria-labelledby="lookDlgT">
+  <h2 id="lookDlgT">Так будет на телефоне</h2>
+  <p class="help" id="lookDlgWhen"></p>
+  <div class="lkphones">
+    <figure><div class="lkph lkhome" id="lookHome"></div><figcaption>Рабочий стол</figcaption></figure>
+    <figure><div class="lkph lkapp" id="lookApp"><canvas id="lookCanvas" aria-hidden="true"></canvas><div class="lkin" id="lookAppIn"></div></div><figcaption id="lookAppCap">Приложение</figcaption></figure>
+  </div>
+  <p class="help">Примерно: «Новый год» нарисован как в приложении, остальные оформления — по их цветам.</p>
+  <div class="acts"><button class="btn go" id="lookDlgOk">Закрыть</button></div>
+</dialog>
 <dialog id="laterDlg">
   <h2>Сохранить позже</h2>
   <p>Изменения сохранятся сами в выбранное время (робот GitHub «просыпается» к этому времени, обычно в течение 1–2 минут). Пульт можно закрыть.</p>
@@ -1611,7 +1652,7 @@
 
 <script>
 'use strict'
-const PANEL_VERSION = '2.49', PANEL_DATE = '21 декабря 2026'
+const PANEL_VERSION = '2.50', PANEL_DATE = '21 декабря 2026'
 const OWNER = 'Dubstep2004', REPO = 'apex-client', BRANCH = 'main'
 const APP = 'docs/config/app.json', SUB = 'docs/config/subscription.json', HIDE = 'docs/templates/hide-vpn.json', SITE = 'docs/config/site.json', WALLS = 'docs/config/wallpapers.json'
 let walls = [], wallsSaved = ''
@@ -1667,7 +1708,7 @@ const PART = { banners: ['banner', 'Баннеры'], servers: ['servers', 'Се
   look: ['look', 'Иконки и праздники'], ping: ['features', 'Пинг'] }
 // 2.49: иконки приложения (id, название, картинка, HD) и оформления — как в приложении 3.25
 const APP_ICONS = [["hd_electric", "Электро", "icons/hd_electric.webp", 1], ["hd_amethyst", "Аметист", "icons/hd_amethyst.webp", 1], ["hd_gold", "Золото", "icons/hd_gold.webp", 1], ["hd_arctic", "Арктика", "icons/hd_arctic.webp", 1], ["hd_emerald", "Изумруд", "icons/hd_emerald.webp", 1], ["hd_ruby", "Рубин", "icons/hd_ruby.webp", 1], ["hd_magenta", "Маджента", "icons/hd_magenta.webp", 1], ["hd_sunset", "Закат", "icons/hd_sunset.webp", 1], ["hd_titanium", "Титан", "icons/hd_titanium.webp", 1], ["hd_ocean", "Океан", "icons/hd_ocean.webp", 1], ["hd_sakura", "Сакура", "icons/hd_sakura.webp", 1], ["hd_amber", "Янтарь", "icons/hd_amber.webp", 1], ["hd_obsidian", "Обсидиан", "icons/hd_obsidian.webp", 1], ["hd_galaxy", "Галактика", "icons/hd_galaxy.webp", 1], ["hd_cyberpunk", "Киберпанк", "icons/hd_cyberpunk.webp", 1], ["hd_aurora", "Аврора", "icons/hd_aurora.webp", 1], ["hd_silver", "Серебро", "icons/hd_silver.webp", 1], ["hd_cobalt", "Кобальт", "icons/hd_cobalt.webp", 1], ["hd_copper", "Медь", "icons/hd_copper.webp", 1], ["hd_hologram", "Голограмма", "icons/hd_hologram.webp", 1], ["hd_graphite", "Графит", "icons/hd_graphite.webp", 1], ["hd_crystal", "Кристалл", "icons/hd_crystal.webp", 1], ["hd_plasma", "Плазма", "icons/hd_plasma.webp", 1], ["hd_jade", "Нефрит", "icons/hd_jade.webp", 1], ["hd_winter", "Зимняя", "icons/hd_winter.webp", 1], ["classic", "APEX", "icons/classic.svg", 0], ["neon", "Неон", "icons/neon.svg", 0], ["light", "Светлая", "icons/light.svg", 0], ["gold", "Золото", "icons/gold.svg", 0], ["terminal", "Терминал", "icons/terminal.svg", 0], ["cosmos", "Космос", "icons/cosmos.svg", 0], ["minimal", "Минимал", "icons/minimal.svg", 0], ["gradient", "Градиент", "icons/gradient.svg", 0], ["sunset", "Закат", "icons/sunset.svg", 0], ["forest", "Лес", "icons/forest.svg", 0], ["arctic", "Арктика", "icons/arctic.svg", 0], ["mocha", "Мокко", "icons/mocha.svg", 0]]
-const APP_DESIGNS = [['', '— не менять —'], ['newyear', '🎄 Новый год'], ['apex2', 'APEX'], ['classic', 'Классика'], ['glass', 'Liquid Glass 2.0'], ['aurora', 'Aurora'], ['neon', 'Neon Cyber'], ['cosmos', 'Космос'], ['sakura', 'Сакура'], ['luxe', 'Люкс'], ['ocean', 'Океан'], ['sunset', 'Закат'], ['forest', 'Лес'], ['arctic', 'Арктика'], ['mocha', 'Мокко'], ['carbon', 'Карбон'], ['matrix', 'Матрица'], ['pastel', 'Пастель'], ['japan', 'Японский минимализм']]
+const APP_DESIGNS = [['', '— не менять —'], ['newyear', '🎄 Новый год'], ['apex2', 'APEX'], ['classic', 'Классика'], ['glass', 'Liquid Glass 2.0'], ['aurora', 'Aurora'], ['neon', 'Neon Cyber'], ['cosmos', 'Космос'], ['sakura', 'Сакура'], ['luxe', 'Люкс'], ['ocean', 'Океан'], ['sunset', 'Закат'], ['forest', 'Лес'], ['arctic', 'Арктика'], ['mocha', 'Мокко'], ['carbon', 'Карбон'], ['matrix', 'Матрица'], ['pastel', 'Пастель'], ['japan', 'Японский минимализм'], ['steampunk', 'Стимпанк'], ['synthwave', 'Синтвейв'], ['expressive', 'Material Expressive'], ['minimal', 'Минимализм'], ['bento', 'Бенто'], ['terminal', 'Ретро-терминал']]
 const iconTitle = id => (APP_ICONS.find(x => x[0] === id) || [id, id])[1]
 let lkIcon = '', lkSort = 'new', holidays = []
 // Дата праздника в этом году (или следующем, если уже прошла): месяц с 1
@@ -1708,7 +1749,7 @@ function renderHolidays() {
     const [st, cls] = hState(h)
     const img = APP_ICONS.find(x => x[0] === h.icon)
     d.innerHTML = `<div class="top">${img ? `<img class="hic" src="${img[2]}" alt="" width="32" height="32">` : '<span class="hic none">🎉</span>'}<input class="n" type="text" placeholder="Название, например Новый год" value="${esc(h.name || '')}" data-k="name" aria-label="Название праздника">
-      <button class="x" data-del aria-label="Убрать праздник">×</button></div>
+      <button class="btn quiet small" data-show type="button">👁 Показать</button><button class="x" data-del aria-label="Убрать праздник">×</button></div>
       <p class="help hst ${cls}">${esc(st)}</p>
       <div class="more"><div><label class="f">С</label><input type="datetime-local" data-k="from" value="${toLocal(h.from)}"></div>
       <div><label class="f">До (потом выключится сам)</label><input type="datetime-local" data-k="to" value="${toLocal(h.to)}"></div></div>
@@ -1724,7 +1765,10 @@ function renderHolidays() {
       if (k === 'icon') { const im = APP_ICONS.find(x => x[0] === h.icon), old = d.querySelector('.hic'); old.outerHTML = im ? `<img class="hic" src="${im[2]}" alt="" width="32" height="32">` : '<span class="hic none">🎉</span>' }
       changed()
     }
-    d.onclick = e => { if (e.target.closest('[data-del]')) { holidays.splice(i, 1); renderHolidays(); changed() } }
+    d.onclick = e => {
+      if (e.target.closest('[data-del]')) { holidays.splice(i, 1); renderHolidays(); changed() }
+      if (e.target.closest('[data-show]')) lookPreview(h.icon || lkIcon || 'hd_electric', h.design || '', (h.name || 'Праздник') + ' · ' + hState(h)[0])
+    }
     host.appendChild(d)
   })
   if (!holidays.length) host.innerHTML = '<p class="help">Праздников нет. Добавьте шаблон сверху — даты и иконку можно поправить.</p>'
@@ -1751,6 +1795,73 @@ function collectLook(loose) {
   const look = { ...(lkIcon ? { icon: lkIcon } : {}), ...(lkIcon && $('lkForce').checked ? { iconForce: true } : {}), ...(hs.length ? { holidays: hs } : {}) }
   const type = $('pgType').value, ping = { ...($('pgOffline').checked ? {} : { offline: false }), ...(type ? { type } : {}) }
   return { ...(Object.keys(look).length ? { look } : {}), ...(Object.keys(ping).length ? { ping } : {}) }
+}
+// 2.50: цвета оформлений для предпросмотра: [фон (CSS), карточка, текст, бренд 1, бренд 2]
+const DESIGN_LOOK = {
+  newyear: ['#0A1630', '#12224Ae0', '#F3F7FF', '#FF4D5E', '#F4C95D'],
+  apex2: ['linear-gradient(180deg,#3b2a7a,#0c0b1a 45%)', '#1a1830e0', '#fff', '#7C5CFF', '#22D3EE'],
+  classic: ['#0f1115', '#1b1e24', '#fff', '#3B82F6', '#22C55E'], glass: ['linear-gradient(135deg,#6d5dfc,#0b1020,#22d3ee)', '#ffffff1f', '#fff', '#8B5CF6', '#22D3EE'],
+  aurora: ['linear-gradient(180deg,#0b2d3a,#0a0f1e)', '#11283ae0', '#fff', '#2DD4BF', '#8B5CF6'], neon: ['linear-gradient(180deg,#1a0033,#05000c)', '#1a0a2ee0', '#fff', '#FF2BD6', '#00F0FF'],
+  cosmos: ['radial-gradient(circle at 50% 30%,#2A2470,#04050D)', '#14123ae0', '#fff', '#8B5CF6', '#60A5FA'], sakura: ['linear-gradient(180deg,#FFF6F8,#F9C9DA)', '#ffffffd0', '#3b1d2a', '#EC4899', '#F9A8D4'],
+  luxe: ['linear-gradient(180deg,#3A2F10,#07070A)', '#1c170ae0', '#f6ecd0', '#D4AF37', '#F4E3A1'], ocean: ['linear-gradient(180deg,#0B3A5C,#031526,#0E5A7A)', '#0d2a40e0', '#fff', '#0EA5E9', '#2DD4BF'],
+  sunset: ['linear-gradient(180deg,#140A22,#4A1A3E,#FF7A59)', '#2a1230e0', '#fff', '#FF7A59', '#F472B6'], forest: ['linear-gradient(180deg,#1E3A2A,#08140F)', '#14281ee0', '#eaf5ec', '#22C55E', '#A3E635'],
+  arctic: ['linear-gradient(180deg,#fff,#CFE3F3)', '#ffffffd8', '#0b2540', '#3B82F6', '#22D3EE'], mocha: ['linear-gradient(180deg,#4A3220,#16100C)', '#2a1d14e0', '#f6e8d8', '#C08552', '#E8C39E'],
+  carbon: ['linear-gradient(135deg,#22252A,#0D0E10,#1B1D21)', '#1c1e22e0', '#fff', '#F97316', '#FACC15'], matrix: ['linear-gradient(180deg,#00331A,#000)', '#001a0de0', '#b7ffcf', '#22C55E', '#4ADE80'],
+  pastel: ['linear-gradient(180deg,#fdf2ff,#e0f2fe)', '#ffffffd8', '#2b2b3a', '#A78BFA', '#F9A8D4'], japan: ['linear-gradient(180deg,#F7F2E8,#EFE8DA)', '#fffaf0e0', '#2b2420', '#C0392B', '#2B2420'],
+  steampunk: ['linear-gradient(180deg,#3A2614,#140c06)', '#2a1c10e0', '#f3e2c4', '#B87333', '#E0B354'], synthwave: ['linear-gradient(180deg,#3A0A5E,#B0186E,#1A0033)', '#2a0a40e0', '#fff', '#FF2BD6', '#FFB800'],
+}
+const designTitle = id => (APP_DESIGNS.find(x => x[0] === id) || [id, { custom: 'Свой дизайн' }[id] || id])[1]
+let lookAnim = 0
+function lookPreview(iconId, designId, when) {
+  cancelAnimationFrame(lookAnim)
+  const ic = APP_ICONS.find(x => x[0] === iconId) || APP_ICONS.find(x => x[0] === 'hd_electric')
+  $('lookDlgWhen').textContent = when || ''
+  $('lookHome').innerHTML = Array.from({ length: 16 }, (_, i) => i === 5 ? `<span class="lkhi me"><img src="${ic[2]}" alt=""><span>APEX CLIENT</span></span>` : '<span class="lkhi"><i></i><span>&nbsp;</span></span>').join('')
+  const L = DESIGN_LOOK[designId] || DESIGN_LOOK.apex2, app = $('lookApp'), cv = $('lookCanvas')
+  app.style.background = L[0]; cv.hidden = designId !== 'newyear'
+  $('lookAppCap').textContent = 'Приложение · ' + (designId ? designTitle(designId) : 'своё оформление')
+  $('lookAppIn').style.color = L[2]
+  $('lookAppIn').innerHTML = `<div class="lkttl"><img src="${ic[2]}" alt="">APEX CLIENT</div><div class="lkshield" style="background:linear-gradient(135deg,${L[3]},${L[4]});--glow:${L[3]}66">🛡</div>
+    <div class="lkcard" style="background:${L[1]}"><b>Защищено</b>Германия · 42 мс</div><div class="lkcard" style="background:${L[1]}">Автопилот · лучший сервер</div>`
+  $('lookDlg').showModal()
+  if (designId === 'newyear') newYearDraw(cv)
+}
+function newYearDraw(cv) { // как в приложении (тема «Новый год»): небо, гирлянда, ёлки, снег
+  const dpr = Math.min(2, devicePixelRatio || 1), w = cv.width = cv.clientWidth * dpr, h = cv.height = cv.clientHeight * dpr, g = cv.getContext('2d'), den = w / 390 * 2.2
+  let seed = 2027; const r = () => (seed = seed * 16807 % 2147483647) / 2147483647
+  const fl = Array.from({ length: 60 }, () => [r(), r(), 1.2 + r() * 2.8, .03 + r() * .05, r() * 6.28]), stars = Array.from({ length: 40 }, () => [r(), r() * .55, .5 + r() * 1.3, r() * 6.28])
+  const bulbs = ['255,77,94', '244,201,93', '74,222,128', '96,165,250', '232,121,249'], still = matchMedia('(prefers-reduced-motion: reduce)').matches, t0 = performance.now()
+  const glow = (c, a, x, y, R) => { const gr = g.createRadialGradient(x, y, 0, x, y, R); gr.addColorStop(0, `rgba(${c},${a})`); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.beginPath(); g.arc(x, y, R, 0, 7); g.fill() }
+  const tree = (cx, base, s, c) => { g.fillStyle = c; g.beginPath(); [[0, -1.6], [.45, -.9], [.22, -.9], [.62, -.25], [.3, -.25], [.75, .35], [-.75, .35], [-.3, -.25], [-.62, -.25], [-.22, -.9], [-.45, -.9]].forEach(([a, b], i) => i ? g.lineTo(cx + s * a, base + s * b) : g.moveTo(cx + s * a, base + s * b)); g.fill() }
+  const frame = now => {
+    const t = still ? 7 : (now - t0) / 1000
+    let gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#050B1C'); gr.addColorStop(.5, '#0A1630'); gr.addColorStop(1, '#13285A'); g.fillStyle = gr; g.fillRect(0, 0, w, h)
+    glow('45,212,191', .16, w * .2, h * .18, w * .8); glow('139,92,246', .14, w * .9, h * .3, w * .7)
+    for (const s of stars) { g.fillStyle = `rgba(255,255,255,${.3 + .5 * (.5 + .5 * Math.sin(t * 2 + s[3]))})`; g.beginPath(); g.arc(s[0] * w, s[1] * h, s[2] * den * .7, 0, 7); g.fill() }
+    const sag = h * .05, tp = h * .055
+    g.strokeStyle = '#0B1022'; g.lineWidth = 1.6 * den; g.beginPath(); g.moveTo(-w * .05, tp); g.quadraticCurveTo(w * .25, tp + sag * 2, w * .5, tp); g.quadraticCurveTo(w * .75, tp + sag * 2, w * 1.05, tp); g.stroke()
+    for (let i = 0; i < 14; i++) { const f = (i + .5) / 14, u = (f * 2) % 1, x = w * f, y = tp + sag * 4 * u * (1 - u) + 4 * den, on = .55 + .45 * (.5 + .5 * Math.sin(t * 3 + i * 1.7)), c = bulbs[i % 5]
+      glow(c, .45 * on, x, y, 16 * den); g.fillStyle = `rgba(${c},${.6 + .4 * on})`; g.beginPath(); g.arc(x, y, 3.4 * den, 0, 7); g.fill() }
+    tree(w * .12, h * .815, w * .07, '#0E2148'); tree(w * .8, h * .83, w * .08, '#0E2148')
+    g.beginPath(); g.moveTo(0, h * .86); g.quadraticCurveTo(w * .3, h * .8, w * .62, h * .87); g.quadraticCurveTo(w * .85, h * .91, w, h * .85); g.lineTo(w, h); g.lineTo(0, h); g.closePath()
+    gr = g.createLinearGradient(0, h * .8, 0, h); gr.addColorStop(0, '#CFDDF3'); gr.addColorStop(1, '#8FA8D0'); g.fillStyle = gr; g.fill()
+    tree(w * .07, h * .93, w * .1, '#0B3B2E'); tree(w * .9, h * .94, w * .12, '#0B3B2E')
+    for (const f of fl) { const y = ((f[1] + t * f[3]) % 1) * h, x = (f[0] * w + Math.sin(t * .8 + f[4]) * 14 * den + w) % w; g.fillStyle = 'rgba(255,255,255,.75)'; g.beginPath(); g.arc(x, y, f[2] * den, 0, 7); g.fill() }
+    if (!still && $('lookDlg').open) lookAnim = requestAnimationFrame(frame)
+  }
+  frame(performance.now())
+}
+function lookStatsRender() {
+  const el = $('lkStats'); if (!el) return
+  const ls = btData?.looks
+  if (!btData) { el.innerHTML = '<p class="note">Нет данных бота: нужен ключ статистики и связь бота с пультом (вкладка «Telegram» → бот).</p>'; return }
+  if (!ls) { el.innerHTML = '<p class="note">Функция бота «🎨 Какие иконки и оформления выбирают» выключена или бот ещё старый (нужен бот 5.1).</p>'; return }
+  if (!ls.devs) { el.innerHTML = '<p class="note">Пока никто не прислал — телефоны с 3.26 присылают выбор раз в день.</p>'; return }
+  const bars = (obj, img, name) => { const e = Object.entries(obj).sort((a, b) => b[1] - a[1]), max = e[0]?.[1] || 1
+    return '<div class="lkbars">' + e.map(([id, n]) => `<div class="lkbar">${img(id)}<span>${esc(name(id))}</span><span class="bar"><i style="width:${Math.max(3, n / max * 100)}%"></i></span><span>${n} · ${Math.round(n / ls.devs * 100)}%</span></div>`).join('') + '</div>' }
+  el.innerHTML = `<div class="relsum"><span><b>${ls.devs}</b> телефонов за 30 дней</span><span><b>${ls.chosen}</b> выбрали иконку сами</span></div>
+    <h3 class="us-h">Иконки</h3>${bars(ls.icons, id => { const x = APP_ICONS.find(i => i[0] === id); return x ? `<img src="${x[2]}" alt="" loading="lazy" width="28" height="28">` : '<span class="sw0"></span>' }, iconTitle)}
+    <h3 class="us-h">Оформления</h3>${bars(ls.designs, id => `<span class="sw0" style="background:${(DESIGN_LOOK[id] || ['var(--field)'])[0]}"></span>`, designTitle)}`
 }
 const LEVEL = { info: ['ℹ️', 'Новость'], warn: ['⚠️', 'Внимание'], alert: ['🛑', 'Авария'] }
 const lv = l => LEVEL[l] || LEVEL.info
@@ -2416,6 +2527,7 @@ function showTab(id) {
   if (id === 'history') { loadJournal(); loadCompare() }
   if (id === 'tg') { tgFill(); tgOpen() }
   if (id === 'answers') renderAnswers()
+  if (id === 'look') { if (btData) lookStatsRender(); else btLoad().catch(() => {}).finally(() => { try { lookStatsRender() } catch {} }) }
   if (id === 'servers') { renderTpl(); renderSched(); tgReadState().then(st => { if (st) tgState = st; renderMarkHist() }).catch(() => renderMarkHist()) }
   if (id === 'home') setTimeout(() => { try { renderWeekCmp() } catch {} }, 1500)
   if (id === 'site') loadPresets()
@@ -2910,6 +3022,9 @@ $('lkIcons').onclick = e => { const b = e.target.closest('[data-ic]'); if (!b) r
 $('lkSort').onclick = e => { const b = e.target.closest('[data-s]'); if (!b) return; lkSort = b.dataset.s; renderIcons() }
 $('lkTpls').innerHTML = HOLIDAY_TPLS.map(([t], i) => `<button type="button" class="pill" data-ht="${i}">${t}</button>`).join('')
 $('lkTpls').onclick = e => { const i = e.target.closest('[data-ht]')?.dataset.ht; if (i == null) return; holidays.unshift({ id: 'h' + Date.now().toString(36), ...HOLIDAY_TPLS[i][1]() }); renderHolidays(); changed(); toast('Праздник добавлен — проверьте даты и нажмите «Сохранить»') }
+$('lkShow').onclick = () => lookPreview(lkIcon || 'hd_electric', '', lkIcon ? 'Иконка для всех: ' + iconTitle(lkIcon) : 'Иконка по умолчанию: Электро')
+$('lookDlgOk').onclick = () => $('lookDlg').close()
+$('lookDlg').addEventListener('close', () => cancelAnimationFrame(lookAnim))
 $('addHoliday').onclick = () => { holidays.push({ id: 'h' + Date.now().toString(36), name: '', from: 0, to: 0, yearly: false, icon: '', design: '' }); renderHolidays(); changed() }
 $('tpls').innerHTML = TEMPLATES.map(([t], i) => `<button class="pill" data-tpl="${i}">${t}</button>`).join('')
 $('tpls').onclick = e => { const i = e.target.closest('[data-tpl]')?.dataset.tpl; if (i == null) return; banners.unshift(newBanner(TEMPLATES[i][1])); renderBanners(); changed(); toast('Шаблон добавлен первым — проверьте текст и время') }
@@ -3629,10 +3744,10 @@ let curBot = { slot: 1, id: '', name: 'Основной' }
 const botCfgPath = () => curBot.slot === 1 ? 'docs/tg/bot.json' : 'docs/tg/bot-' + curBot.id + '.json'
 const botFilePath = () => curBot.slot === 1 ? 'docs/stats/bot.enc.json' : 'docs/stats/bot' + curBot.slot + '.enc.json'
 let bcData = null
-const BOT_FEAT = { userKb: true, pics: true, pause: true, adstats: true, chnews: true, groupFaq: false, adminApp: false, appFirst: false, sub: true, video: true, refbonus: true, miniapp: false, memory: true, form: true, quiz: true, fuzzy: true, captcha: false, warns: true, anniv: true, qpos: true, night: true, human: true, fakewarn: true, helpers: true, helpRR: true, chpost: true, contestBot: true, backup: true, syslog: true, morning: true, admin: true, media: true, quick: true, commands: true, images: true, deeplinks: true, contestDM: true, polls: true, broadcast: true, news: true, status: true, ping: true, english: true, forward: false, stats: true, welcome: true, antispam: true, invite: true, remind: true, followup: true, complaints: true, translate: true, antiflood: true, version: true, contestSub: true, contestReal: false } // как FEATURES в worker.js
+const BOT_FEAT = { userKb: true, pics: true, pause: true, adstats: true, lookstats: true, chnews: true, groupFaq: false, adminApp: false, appFirst: false, sub: true, video: true, refbonus: true, miniapp: false, memory: true, form: true, quiz: true, fuzzy: true, captcha: false, warns: true, anniv: true, qpos: true, night: true, human: true, fakewarn: true, helpers: true, helpRR: true, chpost: true, contestBot: true, backup: true, syslog: true, morning: true, admin: true, media: true, quick: true, commands: true, images: true, deeplinks: true, contestDM: true, polls: true, broadcast: true, news: true, status: true, ping: true, english: true, forward: false, stats: true, welcome: true, antispam: true, invite: true, remind: true, followup: true, complaints: true, translate: true, antiflood: true, version: true, contestSub: true, contestReal: false } // как FEATURES в worker.js
 // 2.40: функции бота — название и что делает; переключатели строятся отсюда
 const BOT_FEAT_INFO = [
-  ['Админ', [['admin', '🛠 Панель админа на кнопках', 'Кнопка «🛠 Админ» в боте — только у вас: сегодня, вопросы, рассылка, функции, серверы, конкурсы, блокировки'], ['pause', '⏸ Пауза поддержки', 'Кнопка в «🛠 Админ» и /pause: на 30 мин, 1–2 часа или до утра вопросы копятся без звука, люди видят «Поддержка на перерыве до …»'], ['adminApp', '📱 Админ-панель в мини-приложении', 'Кнопка «📱 Админ-панель» рядом с «🛠 Админ» — только у вас. Каждый запрос подписан Telegram и проверяется ботом: чужим ничего не покажет. Полная панель — когда у бота https-адрес (Cloudflare — сам; свой сервер — BOT_PUBLIC_URL), иначе кнопки открывают экраны в чате'], ['morning', '☀️ Утренняя сводка в 9:00', 'Раз в день по Москве бот пишет вам: вопросы, кто ждёт ответа, новые люди, жалобы. Команды /today, /queue, /top — в любое время'], ['chpost', '📢 Пост в канал из бота', 'В «🛠 Админ»: пишете текст, бот показывает, как он выглядит, и публикует в канал'], ['contestBot', '🎁 Конкурс из бота', 'Пост в канале с кнопкой «🎉 Участвую»; итоги бот подводит сам в выбранный день и пишет в канал'], ['backup', '💾 Копия данных файлом', 'Все данные бота одним файлом вам в личку — храните у себя'], ['syslog', '🖥 Система и ошибки', 'Где работает бот, сколько без перезапуска, последние ошибки; на своём сервере — перезапуск кнопкой'], ['helpers', '🛟 Помощники', 'До 5 человек отвечают на вопросы кнопками «🛟 Помощник» — без функций, рассылок, банов и данных. Назначаются в боте: «🛠 Админ» → «🛟 Помощники»'], ['helpRR', '🔁 Помощникам — вопросы по очереди', 'Новый вопрос приходит следующему помощнику по кругу; вы видите все вопросы как раньше'], ['qpos', '🔢 Место в очереди', 'Человек видит, какой он по счёту среди вопросов без ответа'], ['night', '🌙 Ночью — «ответим утром»', 'С 0:00 до 9:00 МСК бот предупреждает, что поддержка ответит утром'], ['human', '🙋 «Позвать человека»', 'Кнопка под ответами: следующее сообщение сразу уходит в поддержку, без поиска по темам'], ['fakewarn', '🛡 Предупреждение о поддельных ботах', 'В приветствии: официальный бот только этот, пароли и оплату в личке поддержка не просит'], ['fuzzy', '🔤 Умный поиск с опечатками', 'Бот понимает «устоновить», «падписка» и похожие ошибки'], ['anniv', '🎉 Поздравление с годовщиной', 'Через год после первого сообщения боту — тёплое поздравление'], ['memory', '🧠 Память разговора', '«Не помогло» сразу после темы — вопрос уходит людям с пометкой, какую тему человек читал'], ['form', '📝 Форма /report', 'Три вопроса: устройство, версия, что не так — в поддержку приходит одной карточкой'], ['quiz', '🧠 Викторина /quiz', 'Пять вопросов о том, как пользоваться приложением'], ['sub', '📅 /sub — моя подписка', 'Срок, остаток дней и трафик по номеру Telegram. Нужны адрес и токен панели в настройках бота (меню сервера → «Настройки» → «Панель подписок»). Ссылку подписки бот не показывает'], ['video', '🎬 Видеоинструкция', 'Команда /video и кнопка под темами — ролик «Как установить» прямо в чат'], ['miniapp', '📱 Мини-приложение', 'Кнопка «APEX» у поля ввода: статус серверов, скачать, помощь, ТВ, поддержка'], ['appFirst', '🧭 Всё в мини-приложении', 'У людей внизу одна кнопка «📱 APEX — всё здесь»: темы, подписка, вопрос, форма, жалоба, викторина, друзья, ТВ. В меню «/» — только /start, /web, /stop. Выключите — вернутся кнопки тем и все команды'], ['adstats', '📊 Общий счётчик рекламы', 'Телефоны раз в день присылают только число заблокированной рекламы; итог — /ads, /today, утренняя сводка и «Функции» → «Какие базы». Нужен https-адрес бота'], ['chnews', '📰 Новости канала на сайте', 'Бот запоминает последние 20 постов канала, робот выкладывает их на визитку: dubstep2004.github.io/news/'], ['refbonus', '🎁 Бонус за друзей', 'За скольких приглашённых и сколько дней — ниже, в «🎁 Бонус за друзей». По умолчанию: каждые 3 друга — вам кнопка «+7 дней», продлевает только ваше нажатие; можно включить «начислять сразу»']]],
+  ['Админ', [['admin', '🛠 Панель админа на кнопках', 'Кнопка «🛠 Админ» в боте — только у вас: сегодня, вопросы, рассылка, функции, серверы, конкурсы, блокировки'], ['pause', '⏸ Пауза поддержки', 'Кнопка в «🛠 Админ» и /pause: на 30 мин, 1–2 часа или до утра вопросы копятся без звука, люди видят «Поддержка на перерыве до …»'], ['adminApp', '📱 Админ-панель в мини-приложении', 'Кнопка «📱 Админ-панель» рядом с «🛠 Админ» — только у вас. Каждый запрос подписан Telegram и проверяется ботом: чужим ничего не покажет. Полная панель — когда у бота https-адрес (Cloudflare — сам; свой сервер — BOT_PUBLIC_URL), иначе кнопки открывают экраны в чате'], ['morning', '☀️ Утренняя сводка в 9:00', 'Раз в день по Москве бот пишет вам: вопросы, кто ждёт ответа, новые люди, жалобы. Команды /today, /queue, /top — в любое время'], ['chpost', '📢 Пост в канал из бота', 'В «🛠 Админ»: пишете текст, бот показывает, как он выглядит, и публикует в канал'], ['contestBot', '🎁 Конкурс из бота', 'Пост в канале с кнопкой «🎉 Участвую»; итоги бот подводит сам в выбранный день и пишет в канал'], ['backup', '💾 Копия данных файлом', 'Все данные бота одним файлом вам в личку — храните у себя'], ['syslog', '🖥 Система и ошибки', 'Где работает бот, сколько без перезапуска, последние ошибки; на своём сервере — перезапуск кнопкой'], ['helpers', '🛟 Помощники', 'До 5 человек отвечают на вопросы кнопками «🛟 Помощник» — без функций, рассылок, банов и данных. Назначаются в боте: «🛠 Админ» → «🛟 Помощники»'], ['helpRR', '🔁 Помощникам — вопросы по очереди', 'Новый вопрос приходит следующему помощнику по кругу; вы видите все вопросы как раньше'], ['qpos', '🔢 Место в очереди', 'Человек видит, какой он по счёту среди вопросов без ответа'], ['night', '🌙 Ночью — «ответим утром»', 'С 0:00 до 9:00 МСК бот предупреждает, что поддержка ответит утром'], ['human', '🙋 «Позвать человека»', 'Кнопка под ответами: следующее сообщение сразу уходит в поддержку, без поиска по темам'], ['fakewarn', '🛡 Предупреждение о поддельных ботах', 'В приветствии: официальный бот только этот, пароли и оплату в личке поддержка не просит'], ['fuzzy', '🔤 Умный поиск с опечатками', 'Бот понимает «устоновить», «падписка» и похожие ошибки'], ['anniv', '🎉 Поздравление с годовщиной', 'Через год после первого сообщения боту — тёплое поздравление'], ['memory', '🧠 Память разговора', '«Не помогло» сразу после темы — вопрос уходит людям с пометкой, какую тему человек читал'], ['form', '📝 Форма /report', 'Три вопроса: устройство, версия, что не так — в поддержку приходит одной карточкой'], ['quiz', '🧠 Викторина /quiz', 'Пять вопросов о том, как пользоваться приложением'], ['sub', '📅 /sub — моя подписка', 'Срок, остаток дней и трафик по номеру Telegram. Нужны адрес и токен панели в настройках бота (меню сервера → «Настройки» → «Панель подписок»). Ссылку подписки бот не показывает'], ['video', '🎬 Видеоинструкция', 'Команда /video и кнопка под темами — ролик «Как установить» прямо в чат'], ['miniapp', '📱 Мини-приложение', 'Кнопка «APEX» у поля ввода: статус серверов, скачать, помощь, ТВ, поддержка'], ['appFirst', '🧭 Всё в мини-приложении', 'У людей внизу одна кнопка «📱 APEX — всё здесь»: темы, подписка, вопрос, форма, жалоба, викторина, друзья, ТВ. В меню «/» — только /start, /web, /stop. Выключите — вернутся кнопки тем и все команды'], ['adstats', '📊 Общий счётчик рекламы', 'Телефоны раз в день присылают только число заблокированной рекламы; итог — /ads, /today, утренняя сводка и «Функции» → «Какие базы». Нужен https-адрес бота'], ['lookstats', '🎨 Какие иконки и оформления выбирают', 'Телефоны (3.26+) раз в день присылают только id иконки и оформления и случайный номер — без имени и номера. Числа за 30 дней — во вкладке «Иконки и праздники». Нужен https-адрес бота'], ['chnews', '📰 Новости канала на сайте', 'Бот запоминает последние 20 постов канала, робот выкладывает их на визитку: dubstep2004.github.io/news/'], ['refbonus', '🎁 Бонус за друзей', 'За скольких приглашённых и сколько дней — ниже, в «🎁 Бонус за друзей». По умолчанию: каждые 3 друга — вам кнопка «+7 дней», продлевает только ваше нажатие; можно включить «начислять сразу»']]],
   ['Ответы людям', [['forward', '📨 Вопросы без ответа — вам в личку', 'Нужен ваш номер. Ответьте на пересланное сообщение — бот отправит ответ человеку'], ['media', '📎 Фото, голосовые и файлы — вам', 'Скриншоты ошибок и голосовые приходят вам в личку'], ['quick', '⚡ Быстрые ответы кнопками', 'Под пересланным вопросом — готовые ответы (список ниже)'], ['followup', '🙂 «Помогло?» через день после ответа', 'Итоги — в статистике бота'], ['translate', '🔁 Перевод ваших ответов на английский', 'Для тех, у кого Telegram не на русском (Cloudflare AI)'], ['english', '🇬🇧 Ответы на английском', 'Если Telegram у человека не на русском — меню и ответы на английском']]],
   ['Команды', [['status', '🛰 /status — состояние серверов', 'Техработы и «медленно» из пульта'], ['news', '📰 /news — последние новости', 'Три последних поста канала'], ['invite', '🤝 /invite — пригласить друга', 'Своя ссылка и счёт приглашённых'], ['remind', '🔔 /remind — напомнить о продлении', 'За 3 дня до конца подписки (робот сверяет с Remnawave)'], ['complaints', '⚠️ Жалобы на серверы', '«не работает Германия» — 3 жалобы за час, и вам придёт сообщение'], ['version', '⬆️ Подсказка новой версии', '«у меня 3.20» — бот предложит обновиться'], ['broadcast', '📣 Рассылка', 'Из пульта — всем, кто писал боту; /stop — отписка'], ['polls', '📊 Опросы в личку', 'Опросы через рассылку; итоги — в статистике'], ['commands', '📋 Меню команд «/»', 'Подсказки команд в Telegram'], ['images', '🖼 Картинки в ответах', 'Если у темы задана картинка'], ['pics', '✨ PRO-картинки', 'Фирменные обложки у приветствия и тем (своя картинка темы — главнее)'], ['userKb', '⌨️ Кнопки внизу у людей', '«📋 Темы», «💬 Мои вопросы» и «🙋 Написать человеку» — постоянно под полем ввода'], ['deeplinks', '🔗 Ссылки на темы', 't.me/бот?start=тема сразу открывает ответ'], ['stats', '📊 Счёт популярных тем', '/stats у вас и статистика в пульте'], ['ping', '🏓 /ping для владельца', 'Где работает бот и что включено']]],
   ['Защита', [['antiflood', '🧯 Защита от флуда', 'Больше 8 сообщений в минуту — пауза']]],
@@ -4031,6 +4146,7 @@ function adStatsRender() { // 2.47: общий счётчик рекламы и�
 }
 function btRender() {
   try { adStatsRender() } catch (e) {}
+  try { lookStatsRender() } catch (e) {}
   const d = btData; if (!d) return
   $('btNote').textContent = 'Обновлено ' + fmt(d.at) + ' · бот: ' + (d.host || '—'); try { btUsersRender() } catch {}
   const only = $('btOnlyNew').checked, q = (d.q || []).slice().reverse().filter(x => !only || !x.ans)

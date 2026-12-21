@@ -290,6 +290,15 @@ fs.rmSync(tmp, { recursive: true, force: true })
   if (await ads({ day: '2020-01-01', dev: 'abcdef1234567890', ads: 5 }) !== 400 || await ads({ day, dev: 'x', ads: 5 }) !== 400) fail('счётчик рекламы: принял мусор')
   await (await import(path.join(BOT, 'worker.js') + '?app')).adsFlush(env) // бот пишет в KV раз в минуту — дописываем остаток
   { const st = JSON.parse(mem['adst:' + day]).d; if (st.abcdef1234567890 !== 150 || st['0011223344556677'] !== 5000) fail('счётчик рекламы: неверный подсчёт ' + JSON.stringify(st)) }
+  // 5.1: выбор иконки и оформления — только id; мусор и чужие поля — отказ, повтор с телефона не удваивает
+  { const look = async b => (await w.fetch(new Request('https://bot.example/api/look', { method: 'POST', body: JSON.stringify(b) }), env)).status
+    const ok = [await look({ dev: 'abcdef1234567890', icon: 'hd_gold', design: 'newyear', set: true }), await look({ dev: 'abcdef1234567890', icon: 'hd_ruby', design: 'newyear', set: true }),
+      await look({ dev: '0011223344556677', icon: 'hd_electric', design: 'apex2' })]
+    if (ok.some(x => x !== 200)) fail('выбор иконок: не принял ' + ok)
+    if (await look({ dev: 'x', icon: 'hd_gold', design: 'apex2' }) !== 400 || await look({ dev: 'abcdef1234567890', icon: '<script>', design: 'apex2' }) !== 400 || await look({ dev: 'abcdef1234567890', icon: 'a'.repeat(40), design: 'apex2' }) !== 400) fail('выбор иконок: принял мусор')
+    const m = await import(path.join(BOT, 'worker.js') + '?app'); await m.lookFlush(env)
+    const ls = await m.lookStats(env)
+    if (ls.devs !== 2 || ls.icons.hd_ruby !== 1 || ls.icons.hd_gold || ls.icons.hd_electric !== 1 || ls.designs.newyear !== 1 || ls.chosen !== 1 || JSON.stringify(ls).includes('abcdef')) fail('выбор иконок: неверный подсчёт ' + JSON.stringify(ls)) }
   // мини-приложение выключено (по умолчанию): старая кнопка «📱 APEX» у человека убирается один раз и незаметно
   { const sent2 = [], mem2 = {}, env2 = { ...env, APEX_KV: { get: async k => mem2[k] ?? null, put: async (k, v) => { mem2[k] = String(v) }, delete: async k => { delete mem2[k] }, list: async () => ({ keys: [] }) } }
     globalThis.fetch = async (u, i) => { const m = String(u).split('/').pop(); if (String(u).includes('api.telegram.org')) { sent2.push([m, i?.body ? JSON.parse(i.body) : {}]); if (m === 'editMessageText' && JSON.parse(i.body).message_id === 555) return new Response(JSON.stringify({ ok: false, description: 'Bad Request: there is no text in the message to edit' })); return new Response(JSON.stringify({ ok: true, result: { message_id: 77, username: 'test_bot' } })) } return new Response('{}', { status: 404 }) }

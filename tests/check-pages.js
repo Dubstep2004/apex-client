@@ -93,6 +93,19 @@ async function dragRow(p, rowSel, from, to) { // перетащить строк
     if ((await p.$$('#lkIcons img')).length < 37) bad(W, 'в пульте не все иконки')
     if (!(await p.textContent('#holidays')).includes('Новый год')) bad(W, 'праздник «Новый год» не показан')
     if (process.env.SHOT) await p.screenshot({ path: '/tmp/look-' + width + '.png', fullPage: true })
+    // 2.50: «👁 Показать» — телефон с иконкой и оформлением «Новый год» (живой холст); «📊 Что выбирают»
+    await p.click('#holidays [data-show]'); await p.waitForTimeout(400)
+    { const v = await p.evaluate(() => ({ open: $('lookDlg').open, icon: $('lookHome').querySelector('.me img')?.getAttribute('src'), cv: !$('lookCanvas').hidden && $('lookCanvas').width > 0, cap: $('lookAppCap').textContent }))
+      if (!v.open || !/hd_winter/.test(v.icon || '') || !v.cv || !/Новый год/.test(v.cap)) bad(W, 'предпросмотр праздника: ' + JSON.stringify(v)) }
+    await edges(p, W + ' → предпросмотр праздника')
+    if (process.env.SHOT) { await p.screenshot({ path: '/tmp/lookdlg-' + width + '.png' }); console.log(width, await p.evaluate(() => [...document.querySelectorAll('.lkphones, .lkphones figure, .lkph')].map(e => e.className + ':' + Math.round(e.getBoundingClientRect().width)).join(' '))) }
+    await p.click('#lookDlgOk'); await p.click('#lkShow')
+    if (!(await p.evaluate(() => $('lookDlg').open && $('lookCanvas').hidden))) bad(W, 'предпросмотр иконки для всех не открылся')
+    await p.click('#lookDlgOk')
+    await p.evaluate(() => { btData = { looks: { devs: 4, chosen: 1, icons: { hd_electric: 3, neon: 1 }, designs: { newyear: 2, apex2: 2 } } }; lookStatsRender() })
+    { const t = await p.textContent('#lkStats'); if (!/4\s*телефонов/.test(t) || !/Электро/.test(t) || !/75%/.test(t) || !/Новый год/.test(t)) bad(W, 'статистика иконок: ' + t.slice(0, 200)) }
+    await edges(p, W + ' → статистика иконок')
+    await p.evaluate(() => { btData = null })
     await p.evaluate(() => { holidays.push({ name: 'Битый', from: Date.now(), to: Date.now() - 1, icon: 'hd_ruby' }) })
     if (!(await p.evaluate(() => { try { collectApp(); return '' } catch (e) { return e.message } })).includes('раньше')) bad(W, 'праздник с «до» раньше «с» не ловится')
     await p.evaluate(() => { holidays.pop(); renderHolidays() })

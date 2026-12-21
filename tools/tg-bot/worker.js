@@ -25,6 +25,8 @@
 //   его ответ на пересланное сообщение бот отправит человеку; счёт, какие темы спрашивают чаще.
 
 // ЧТО НОВОГО В БОТЕ (пульт показывает это в «Справка» → «Что нового» → «Бот»; V — версия, n/u/f — новое/улучшено/исправлено)
+// V|5.1|21 декабря 2026
+// n|Какие иконки и оформления выбирают: телефоны раз в день присылают только id иконки и оформления (без имени и номера), пульт показывает числа за 30 дней — функция «lookstats»
 // V|5.0|8 декабря 2026
 // f|Безопасность: команды из пульта подписаны вместе с содержимым и принимаются один раз — перехваченный запрос не подделать и не повторить (обновите бота и робота вместе)
 // f|Бонус за друзей: засчитывается только новый человек со своей действующей подпиской; не больше 3 бонусов в месяц, кнопка «+7 дней» начисляет один раз
@@ -215,7 +217,7 @@ const FEAT_GROUPS = [
   ['bc', '📣 Рассылки и канал', ['broadcast', 'polls', 'chpost', 'chnews']],
   ['con', '🎁 Конкурсы', ['contestBot', 'contestSub', 'contestReal', 'contestDM']],
   ['grp', '👥 Группа', ['welcome', 'antispam', 'captcha', 'warns', 'groupFaq']],
-  ['etc', '🛡 Защита и прочее', ['antiflood', 'fakewarn', 'anniv', 'refbonus', 'adstats']]]
+  ['etc', '🛡 Защита и прочее', ['antiflood', 'fakewarn', 'anniv', 'refbonus', 'adstats', 'lookstats']]]
 const featGroups = () => { const used = new Set(FEAT_GROUPS.flatMap(g => g[2])), rest = Object.keys(FEAT_NAMES).filter(k => !used.has(k)); return rest.length ? [...FEAT_GROUPS, ['oth', '📦 Другое', rest]] : FEAT_GROUPS }
 const groupOf = k => featGroups().find(g => g[2].includes(k))?.[0]
 const settingsKb = (cfg, sec) => { // без раздела — список разделов с числом включённых; с разделом — переключатели
@@ -257,9 +259,9 @@ async function config(env) {
   cfgAt = Date.now()
   return cfgCache
 }
-const FEATURES = { userKb: true, pics: true, pause: true, adstats: true, chnews: true, groupFaq: false, adminApp: false, appFirst: false, sub: true, video: true, refbonus: true, miniapp: false, memory: true, form: true, quiz: true, fuzzy: true, captcha: false, warns: true, anniv: true, qpos: true, night: true, human: true, fakewarn: true, helpers: true, helpRR: true, chpost: true, contestBot: true, backup: true, syslog: true, morning: true, admin: true, media: true, quick: true, commands: true, images: true, deeplinks: true, contestDM: true, polls: true, broadcast: true, news: true, status: true, ping: true, english: true, forward: false, stats: true, welcome: true, antispam: true, invite: true, remind: true, followup: true, complaints: true, translate: true, antiflood: true, version: true, contestSub: true, contestReal: false }
+const FEATURES = { userKb: true, pics: true, pause: true, adstats: true, lookstats: true, chnews: true, groupFaq: false, adminApp: false, appFirst: false, sub: true, video: true, refbonus: true, miniapp: false, memory: true, form: true, quiz: true, fuzzy: true, captcha: false, warns: true, anniv: true, qpos: true, night: true, human: true, fakewarn: true, helpers: true, helpRR: true, chpost: true, contestBot: true, backup: true, syslog: true, morning: true, admin: true, media: true, quick: true, commands: true, images: true, deeplinks: true, contestDM: true, polls: true, broadcast: true, news: true, status: true, ping: true, english: true, forward: false, stats: true, welcome: true, antispam: true, invite: true, remind: true, followup: true, complaints: true, translate: true, antiflood: true, version: true, contestSub: true, contestReal: false }
 // Названия функций — для /settings в боте и меню сервера (apex → «Функции бота»)
-const FEAT_NAMES = { userKb: 'Кнопки внизу у людей: темы, мои вопросы, человек', pics: 'PRO-картинки: приветствие и обложки тем', admin: 'Панель админа на кнопках', morning: 'Утренняя сводка в 9:00', chpost: 'Пост в канал из бота', helpers: 'Помощники', qpos: 'Место в очереди', fuzzy: 'Умный поиск с опечатками', memory: 'Память разговора', appFirst: 'Всё в мини-приложении', adminApp: 'Админ-панель в мини-приложении', chnews: 'Новости канала на сайте', adstats: 'Общий счётчик рекламы (/ads)', pause: 'Пауза поддержки', groupFaq: 'Ответы на частые вопросы в группе', sub: '/sub — моя подписка', video: 'Видеоинструкция', refbonus: 'Бонус за друзей', miniapp: 'Мини-приложение (кнопка APEX)', form: 'Форма /report', quiz: 'Викторина /quiz', captcha: 'Капча для новичков в группе', warns: '/warn и /ban в группе', anniv: 'Поздравление с годовщиной', night: 'Ночью — «ответим утром»', human: '«Позвать человека»', fakewarn: 'Предупреждение о поддельных ботах', helpRR: 'Помощникам — вопросы по очереди', contestBot: 'Конкурс из бота', backup: 'Копия данных файлом', syslog: 'Система и ошибки', forward: 'Вопросы без ответа — мне', media: 'Фото и голосовые — мне', quick: 'Быстрые ответы', followup: '«Помогло?»', translate: 'Перевод моих ответов', english: 'Ответы на английском', status: '/status', news: '/news', invite: '/invite', remind: '/remind', complaints: 'Жалобы на серверы', version: 'Подсказка версии', broadcast: 'Рассылка', polls: 'Опросы', stats: 'Счёт тем', ping: '/ping', commands: 'Меню команд «/»', images: 'Картинки в ответах', deeplinks: 'Ссылки на темы', antiflood: 'Защита от флуда', welcome: 'Приветствие в группе', antispam: 'Антиспам в группе', contestSub: 'Конкурс: только подписчики', contestReal: 'Конкурс: без пустых аккаунтов', contestDM: 'Конкурс: поздравить победителей' }
+const FEAT_NAMES = { userKb: 'Кнопки внизу у людей: темы, мои вопросы, человек', pics: 'PRO-картинки: приветствие и обложки тем', admin: 'Панель админа на кнопках', morning: 'Утренняя сводка в 9:00', chpost: 'Пост в канал из бота', helpers: 'Помощники', qpos: 'Место в очереди', fuzzy: 'Умный поиск с опечатками', memory: 'Память разговора', appFirst: 'Всё в мини-приложении', adminApp: 'Админ-панель в мини-приложении', chnews: 'Новости канала на сайте', adstats: 'Общий счётчик рекламы (/ads)', lookstats: 'Какие иконки и оформления выбирают (анонимно)', pause: 'Пауза поддержки', groupFaq: 'Ответы на частые вопросы в группе', sub: '/sub — моя подписка', video: 'Видеоинструкция', refbonus: 'Бонус за друзей', miniapp: 'Мини-приложение (кнопка APEX)', form: 'Форма /report', quiz: 'Викторина /quiz', captcha: 'Капча для новичков в группе', warns: '/warn и /ban в группе', anniv: 'Поздравление с годовщиной', night: 'Ночью — «ответим утром»', human: '«Позвать человека»', fakewarn: 'Предупреждение о поддельных ботах', helpRR: 'Помощникам — вопросы по очереди', contestBot: 'Конкурс из бота', backup: 'Копия данных файлом', syslog: 'Система и ошибки', forward: 'Вопросы без ответа — мне', media: 'Фото и голосовые — мне', quick: 'Быстрые ответы', followup: '«Помогло?»', translate: 'Перевод моих ответов', english: 'Ответы на английском', status: '/status', news: '/news', invite: '/invite', remind: '/remind', complaints: 'Жалобы на серверы', version: 'Подсказка версии', broadcast: 'Рассылка', polls: 'Опросы', stats: 'Счёт тем', ping: '/ping', commands: 'Меню команд «/»', images: 'Картинки в ответах', deeplinks: 'Ссылки на темы', antiflood: 'Защита от флуда', welcome: 'Приветствие в группе', antispam: 'Антиспам в группе', contestSub: 'Конкурс: только подписчики', contestReal: 'Конкурс: без пустых аккаунтов', contestDM: 'Конкурс: поздравить победителей' }
 const QUICK = ['Обновите подписку: Настройки → Подписка → «Обновить»', 'Включите автопилот — он сам выберет рабочий сервер', 'Откройте «Проверка сети» на главном и пришлите итог (кнопка «Поделиться»)', 'Обновите приложение до последней версии: ' + SITE + '/update/']
 const fill = (cfg, t) => t.replaceAll('{сайт}', SITE).replaceAll('{поддержка}', cfg.support)
 const topicsOf = (cfg, en) => en ? FAQ_EN : cfg.topics
@@ -544,6 +546,21 @@ async function adsFlush(env) {
     for (const [dev, n] of Object.entries(adsBuf[day])) if (Object.keys(st.d).length < 20000 || dev in st.d) st.d[dev] = Math.max(st.d[dev] || 0, n)
     await kput(env, k, st, 40 * 86400); delete adsBuf[day]
   }
+}
+// 5.1: какие иконки и оформления выбирают — телефоны раз в день присылают id иконки и оформления и случайный номер установки
+const lookBuf = {}; let lookFlushAt = 0
+const LOOK_ID = /^[a-z0-9_]{1,24}$/
+async function lookFlush(env) {
+  lookFlushAt = now()
+  const st = await kget(env, 'look', { d: {} }), today = Math.floor(now() / 86400000)
+  for (const [dev, v] of Object.entries(lookBuf)) { if (Object.keys(st.d).length < 20000 || dev in st.d) st.d[dev] = v; delete lookBuf[dev] }
+  for (const [dev, v] of Object.entries(st.d)) if (today - v[3] > 30) delete st.d[dev] // кто не присылал месяц — не считаем
+  await kput(env, 'look', st, 60 * 86400)
+}
+async function lookStats(env) { // за 30 дней: сколько телефонов на какой иконке и оформлении, сколько выбрали иконку сами
+  const st = await kget(env, 'look', { d: {} }), icons = {}, designs = {}, today = Math.floor(now() / 86400000); let chosen = 0, devs = 0
+  for (const v of [...Object.values(st.d), ...Object.values(lookBuf)]) { if (today - v[3] > 30) continue; devs++; icons[v[0]] = (icons[v[0]] || 0) + 1; designs[v[1]] = (designs[v[1]] || 0) + 1; if (v[2]) chosen++ }
+  return { devs, chosen, icons, designs }
 }
 const cfg0AdsLine = async env => { const c = await config(env); if (!c.features.adstats) return ''; const [y] = await adsStats(env, 1); return y ? `\n🛡 Рекламы заблокировано вчера: ${y.ads.toLocaleString('ru')} (телефонов: ${y.devs})` : '' }
 async function adsStats(env, days = 7) { // по дням: сколько рекламы заблокировано у всех и на скольких телефонах
@@ -1306,7 +1323,7 @@ async function dataExport(env) {
     q: await kget(env, 'q', []), stats: st, fb: await kget(env, 'fbk', []), cmp: (await kget(env, 'cmp', [])).map(x => ({ name: x.name, at: x.at })), spam: await kget(env, 'spam', 0),
     broadcast: bc && { id: cfg.broadcast.id, ok: bc.ok, fail: bc.fail, done: !!bc.done }, polls: await kget(env, 'pollres', {}),
     refs: Object.entries(refc).sort((a, b) => b[1] - a[1]).slice(0, 20), features: cfg.features, fover: await kget(env, 'fover', {}),
-    adstats: await adsStats(env, 14), chposts: await kget(env, 'chposts', []), helpers: await kget(env, 'helpers', []), by: await answeredBy(env), ulist: await userList(env, 300), block: await kget(env, 'block', []), stopl: (await kget(env, 'stop', [])).slice(-500) }
+    adstats: await adsStats(env, 14), looks: (await config(env)).features.lookstats ? await lookStats(env) : null, chposts: await kget(env, 'chposts', []), helpers: await kget(env, 'helpers', []), by: await answeredBy(env), ulist: await userList(env, 300), block: await kget(env, 'block', []), stopl: (await kget(env, 'stop', [])).slice(-500) }
 }
 async function hmac(secret, msg) { const k = await crypto.subtle.importKey('raw', new TextEncoder().encode(secret), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']); return [...new Uint8Array(await crypto.subtle.sign('HMAC', k, new TextEncoder().encode(msg)))].map(b => b.toString(16).padStart(2, '0')).join('') }
 async function seal(secret, obj) { // AES-GCM, ключ = SHA-256('apex-bot:' + слово) — то же делает робот
@@ -1334,7 +1351,7 @@ async function okSig(env, req, body, once) {
 const jsonOf = t => { try { return JSON.parse(t || '{}') } catch { return {} } }
 
 export const ALLOWED = ['message', 'callback_query', 'poll', 'channel_post', 'edited_channel_post'] // 3.2: посты канала — для новостей на сайте
-export { FEATURES, FEAT_NAMES, FEAT_GROUPS, CONFIG_URL, adsFlush } // для меню сервера (apex → «Функции бота»)
+export { FEATURES, FEAT_NAMES, FEAT_GROUPS, CONFIG_URL, adsFlush, lookFlush, lookStats } // для меню сервера (apex → «Функции бота»)
 export default {
   // Cloudflare: расписание раз в минуту (ставит «Применить к боту в Cloudflare») — рассылка, «Помогло?», меню команд
   async scheduled(event, env, ctx) { if (env.BOT_TOKEN) ctx.waitUntil(tick(env, true).catch(() => {})) },
@@ -1355,6 +1372,19 @@ export default {
       if (!(dev in buf) && Object.keys(buf).length >= 5000) return new Response('{"ok":1}', { headers: H }) // память между записями — не больше 5000 телефонов
       buf[dev] = Math.max(buf[dev] || 0, ads)
       if (now() - adsFlushAt > 60000 || !env.APEX_KV?.list) await adsFlush(env)
+      return new Response('{"ok":1}', { headers: H })
+    }
+    if (url.pathname === '/api/look') { // 5.1: выбор иконки и оформления с телефонов — только id, без имени, номера и адресов
+      const H = { 'content-type': 'application/json' }
+      if (req.method !== 'POST') return new Response('{}', { status: 405, headers: H })
+      const cfg = await config(env); if (!cfg.features.lookstats) return new Response('{"off":1}', { headers: H })
+      let b = {}; try { b = JSON.parse((await req.text()).slice(0, 500)) } catch {}
+      const dev = String(b.dev || '').replace(/[^a-f0-9]/g, '').slice(0, 16), icon = String(b.icon || ''), design = String(b.design || '')
+      if (dev.length < 8 || !LOOK_ID.test(icon) || !LOOK_ID.test(design)) return new Response('{"error":"bad"}', { status: 400, headers: H })
+      if (!(dev in lookBuf) && Object.keys(lookBuf).length >= 5000) return new Response('{"ok":1}', { headers: H })
+      lookBuf[dev] = [icon, design, b.set ? 1 : 0, Math.floor(now() / 86400000)]
+      // в KV — не чаще раза в 10 минут (бесплатно ~1000 записей в день)
+      if (now() - lookFlushAt > 600000 || !env.APEX_KV?.list) await lookFlush(env)
       return new Response('{"ok":1}', { headers: H })
     }
     if (url.pathname === '/api/app') { // мини-приложение (визитка) → бот; проверка подписи Telegram в checkInit
