@@ -70,6 +70,38 @@ object AppIcons {
 
     fun known(id: String) = all.any { it.id == id }
 
+    /** 3.25.1. Полная HD-картинка (512 px) — для крупного логотипа (первый запуск, «О приложении»). */
+    fun full(icon: Icon): Int = fullRes[icon.id] ?: icon.preview
+    private val fullRes by lazy {
+        mapOf(
+            "hd_electric" to R.drawable.apexhd_electric,
+            "hd_amethyst" to R.drawable.apexhd_amethyst,
+            "hd_gold" to R.drawable.apexhd_gold,
+            "hd_arctic" to R.drawable.apexhd_arctic,
+            "hd_emerald" to R.drawable.apexhd_emerald,
+            "hd_ruby" to R.drawable.apexhd_ruby,
+            "hd_magenta" to R.drawable.apexhd_magenta,
+            "hd_sunset" to R.drawable.apexhd_sunset,
+            "hd_titanium" to R.drawable.apexhd_titanium,
+            "hd_ocean" to R.drawable.apexhd_ocean,
+            "hd_sakura" to R.drawable.apexhd_sakura,
+            "hd_amber" to R.drawable.apexhd_amber,
+            "hd_obsidian" to R.drawable.apexhd_obsidian,
+            "hd_galaxy" to R.drawable.apexhd_galaxy,
+            "hd_cyberpunk" to R.drawable.apexhd_cyberpunk,
+            "hd_aurora" to R.drawable.apexhd_aurora,
+            "hd_silver" to R.drawable.apexhd_silver,
+            "hd_cobalt" to R.drawable.apexhd_cobalt,
+            "hd_copper" to R.drawable.apexhd_copper,
+            "hd_hologram" to R.drawable.apexhd_hologram,
+            "hd_graphite" to R.drawable.apexhd_graphite,
+            "hd_crystal" to R.drawable.apexhd_crystal,
+            "hd_plasma" to R.drawable.apexhd_plasma,
+            "hd_jade" to R.drawable.apexhd_jade,
+            "hd_winter" to R.drawable.apexhd_winter,
+        )
+    }
+
     /** 3.25. Порядок в «Оформлении»: new — новые сверху, old — старые сверху, name — по названию. */
     fun sorted(mode: String): List<Icon> = when (mode) {
         "old" -> all

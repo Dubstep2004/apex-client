@@ -2,6 +2,12 @@
 
 <img src="img/tags/new.svg" height="22"> <img src="img/tags/improved.svg" height="22"> <img src="img/tags/changed.svg" height="22"> <img src="img/tags/fixed.svg" height="22"> <img src="img/tags/removed.svg" height="22">
 
+## 3.25.1 · 21 декабря 2026
+
+<img src="img/tags/fixed.svg" alt="Исправлено" height="22">
+
+- Логотип в «О приложении», в шапке и на первом экране теперь тот же, что выбранная иконка, — раньше всегда показывалась прежняя
+
 ## 3.25.0 · 21 декабря 2026
 
 <img src="img/tags/new.svg" alt="Новое" height="22">

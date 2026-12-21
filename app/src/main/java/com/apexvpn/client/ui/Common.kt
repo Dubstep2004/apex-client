@@ -31,6 +31,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.text.TextStyle
@@ -55,12 +56,25 @@ import java.util.Locale
 
 // ─── Бренд ──────────────────────────────────────────────────────────────
 
-/** Значок приложения (адаптивную иконку Compose не рисует, собираем из слоёв). */
+/**
+ * Значок приложения (адаптивную иконку Compose не рисует, собираем из слоёв).
+ * 3.25.1: та же иконка, что стоит на рабочем столе, — выбранная, праздничная или из пульта.
+ */
 @Composable
 fun ApexLogo(size: Dp, modifier: Modifier = Modifier) {
+    val s by com.apexvpn.client.data.AppSettings.state.collectAsState()
+    val cfg by com.apexvpn.client.data.AppConfig.state.collectAsState()
+    val id = com.apexvpn.client.data.AppIcons.effective(s, cfg)
+    val icon = com.apexvpn.client.data.AppIcons.all.firstOrNull { it.id == id } ?: com.apexvpn.client.data.AppIcons.all.first()
     Box(modifier.size(size).clip(RoundedCornerShape(size * 0.28f))) {
-        Image(painterResource(R.drawable.ic_launcher_background), null, Modifier.size(size))
-        Image(painterResource(R.drawable.ic_launcher_foreground), null, Modifier.size(size))
+        if (icon.hd) {
+            // Маленькая копия для значков в списках, полная картинка — для крупного логотипа
+            val res = if (size > 60.dp) com.apexvpn.client.data.AppIcons.full(icon) else icon.preview
+            Image(painterResource(res), null, Modifier.size(size), contentScale = androidx.compose.ui.layout.ContentScale.Crop)
+        } else {
+            Image(painterResource(icon.background), null, Modifier.size(size))
+            Image(painterResource(icon.foreground), null, Modifier.size(size))
+        }
     }
 }
 
