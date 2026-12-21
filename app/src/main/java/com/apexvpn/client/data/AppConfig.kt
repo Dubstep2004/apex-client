@@ -64,6 +64,14 @@ object AppConfig {
         val adAllow: List<String> = emptyList(),
         /** 3.24: https-адрес бота для общего счётчика рекламы (пусто — не отправляем) */
         val adsStatsUrl: String = "",
+        /** 3.25: иконка «для всех» (id) и «даже если человек выбрал свою» */
+        val icon: String = "",
+        val iconForce: Boolean = false,
+        /** 3.25: праздники по расписанию — иконка и оформление, сами выключаются */
+        val holidays: List<Look.Holiday> = emptyList(),
+        /** 3.25: пинг — «через прокси» и без VPN (временное ядро), тип по умолчанию для тех, кто не выбирал */
+        val pingOffline: Boolean = true,
+        val pingType: String = "",
         val rev: Int = 0, // меняется, когда ввели код предпросмотра — чтобы экраны пересчитались
     ) {
         /** Функция включена (по умолчанию — да). */
@@ -86,6 +94,8 @@ object AppConfig {
                 hit(title, k) && v.state == "maintenance" && (!v.preview || previewer) &&
                     (v.until == 0L || now < v.until) && (v.from == 0L || v.from <= now + within)
             }?.let { it.key to it.value }
+        /** 3.25: праздник, который идёт сейчас. */
+        fun holidayNow(now: Long = System.currentTimeMillis()) = Look.holidayNow(holidays, now, previewer)
         fun isHidden(title: String) = hidden.any { hit(title, it) }
         fun isRecommended(title: String) = hit(title, recommended)
         /** Сервер не берёт автопилот: на обслуживании или скрыт. */

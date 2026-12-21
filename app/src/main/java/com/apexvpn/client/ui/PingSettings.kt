@@ -38,6 +38,8 @@ import kotlinx.coroutines.launch
 @Composable
 internal fun PingSettingsPage(viewModel: MainViewModel, onBack: () -> Unit) {
     val s by viewModel.settings.collectAsStateWithLifecycle()
+    val cfg by com.apexvpn.client.data.AppConfig.state.collectAsStateWithLifecycle()
+    val type = com.apexvpn.client.data.Pinger.typeFor(s, cfg)
     PageScaffold("Пинг", onBack) {
         SectionLabel("Тип пинга")
         Group {
@@ -49,16 +51,20 @@ internal fun PingSettingsPage(viewModel: MainViewModel, onBack: () -> Unit) {
             )
             types.forEachIndexed { i, (id, title, sub) ->
                 if (i > 0) GroupDivider()
-                ListRow(title, sub, leading = { RadioMark(s.pingType == id) }, onClick = {
-                    viewModel.change(reload = false) { copy(pingType = id) }
+                ListRow(title, sub, leading = { RadioMark(type == id) }, onClick = {
+                    viewModel.change(reload = false) { copy(pingType = id, pingTypeSet = true) }
                     viewModel.pingAll()
                 })
             }
         }
-        if (s.pingType == "get" || s.pingType == "head") {
-            Caption("Через прокси меряется только при включённом VPN. Без VPN — пинг до сервера (TCP).")
+        if (!s.pingTypeSet && cfg.pingType.isNotEmpty()) Caption("Выбрано по умолчанию из APEX. Нажмите другой тип — останется ваш.")
+        if (type == "get" || type == "head") {
+            Caption(
+                if (cfg.pingOffline) "Через прокси меряется и без VPN: на время проверки приложение само поднимает ядро без туннеля. Серверы только для Xray (XHTTP, mKCP) без VPN меряются до сервера (TCP)."
+                else "Сейчас через прокси меряется только при включённом VPN. Без VPN — пинг до сервера (TCP).",
+            )
         }
-        PingTester(s.pingType)
+        PingTester(type)
 
         SectionLabel("Режим (через прокси)")
         Group {

@@ -150,6 +150,14 @@ fun ServerSheet(viewModel: MainViewModel, onDismiss: () -> Unit) {
                 Spacer(Modifier.width(10.dp))
                 RoundButton(onClick = onDismiss) { Icon(Icons.Rounded.Close, "Закрыть", tint = Apex.Text) }
             }
+            // 3.25. Каким способом померен пинг — чтобы не путать TCP с «через прокси»
+            val kind by com.apexvpn.client.data.Pinger.lastKind.collectAsState()
+            if (kind.isNotEmpty() && !pinging) {
+                Text(
+                    "Пинг: " + when (kind) { "get" -> "через прокси · GET"; "head" -> "через прокси · HEAD"; "icmp" -> "ICMP"; else -> "TCP — до сервера" },
+                    color = Apex.TextDim, fontSize = 12.sp, modifier = Modifier.padding(start = 4.dp, top = 4.dp),
+                )
+            }
             Spacer(Modifier.height(16.dp))
 
             val fallback = clean.filter { groupKey(it) != Int.MAX_VALUE }.minByOrNull { groupKey(it) }?.nodes?.first()?.tag

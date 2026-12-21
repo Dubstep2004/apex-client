@@ -7,6 +7,8 @@ import io.nekohasekai.apexcore.Apexcore
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.withContext
@@ -42,8 +44,23 @@ object Pinger {
         if (nodes.isEmpty()) return@withContext emptyMap()
         val running = VpnState.status.value == VpnStatus.Started
         val s = AppSettings.value
-        val pingType = type ?: s.pingType
-        // «Пинг через прокси» (GET/HEAD): HTTP-запрос через каждый сервер — только при включённом VPN
+        val pingType = type ?: typeFor(s)
+        // 3.25. GET/HEAD без VPN: временное ядро без туннеля (если пульт не выключил)
+        if (!running && type == null && (pingType == "get" || pingType == "head") && AppConfig.value.pingOffline &&
+            VpnState.status.value == VpnStatus.Stopped
+        ) {
+            val viaProxy = runCatching { offlineProxyPing(nodes, pingType, s) }.getOrNull()
+            if (viaProxy != null && viaProxy.values.any { it > 0 }) {
+                // Серверы только для Xray временное ядро не поднимает — для них обычный пинг
+                val rest = nodes.filter { it.tag !in viaProxy }
+                val all = viaProxy.toMutableMap()
+                if (rest.isNotEmpty()) all.putAll(pingAll(rest, save = false, type = "tcp"))
+                lastKind.value = pingType
+                return@withContext all.also { if (save) Prefs.saveLastPings(it) }
+            }
+            // Ядро не поднялось или ни один сервер не ответил — честно меряем TCP (подпись в списке это покажет)
+        }
+        // «Пинг через прокси» (GET/HEAD): HTTP-запрос через каждый сервер — через ядро VPN
         if (running && (pingType == "get" || pingType == "head")) {
             val limit = Semaphore(8)
             val r = nodes.map { n ->
@@ -55,14 +72,14 @@ object Pinger {
                     }
                 }
             }.awaitAll().toMap()
-            if (r.values.any { it > 0 }) return@withContext r.also { if (save) Prefs.saveLastPings(it) }
+            if (r.values.any { it > 0 }) return@withContext r.also { if (type == null) lastKind.value = pingType; if (save) Prefs.saveLastPings(it) }
             // Ни один не ответил — ядро без замеров (старый конфиг): дальше обычный пинг
         }
         // ICMP — классический ping до сервера, мимо туннеля
         if (pingType == "icmp") {
             val limit = Semaphore(8)
             val r = nodes.map { n -> async { limit.withPermit { n.tag to icmpPing(n.server, 3000) } } }.awaitAll().toMap()
-            return@withContext r.also { if (save) Prefs.saveLastPings(it) }
+            return@withContext r.also { if (type == null) lastKind.value = "icmp"; if (save) Prefs.saveLastPings(it) }
         }
         // Пинг — это время одного «туда-обратно» до самого сервера: TCP-соединение или
         // QUIC-рукопожатие, мимо туннеля (и под VPN тоже — через ядро напрямую).
@@ -90,9 +107,57 @@ object Pinger {
                 runCatching { viaClashApi(missing) }.getOrNull()?.forEach { (tag, ms) -> if (ms > 0) result[tag] = ms }
             }
         }
+        if (type == null) lastKind.value = "tcp"
         if (save) Prefs.saveLastPings(result)
         result
     }
+
+    /** 3.25. Каким способом померили последний раз (tcp / get / head / icmp) — подпись в списке серверов. */
+    val lastKind = kotlinx.coroutines.flow.MutableStateFlow("")
+
+    /** 3.25. Тип пинга: выбранный человеком, а если он не выбирал — по умолчанию из пульта. */
+    fun typeFor(s: Settings = AppSettings.value, cfg: AppConfig.Config = AppConfig.value): String =
+        if (!s.pingTypeSet && cfg.pingType.isNotEmpty()) cfg.pingType else s.pingType
+
+    private val probeLock = kotlinx.coroutines.sync.Mutex()
+
+    /**
+     * 3.25. «Через прокси» без VPN: временное ядро без туннеля (только локальный вход для замеров),
+     * HTTP-запрос через каждый сервер, затем ядро останавливается. null — не получилось.
+     */
+    private suspend fun offlineProxyPing(nodes: List<Node>, pingType: String, s: Settings): Map<String, Int>? = coroutineScope {
+        probeLock.withLock {
+            val proxyNodes = nodes.filter { !it.xrayOnly }
+            if (proxyNodes.isEmpty() || Prefs.nodesJson.isBlank()) return@withLock null
+            val port = Prefs.localPortBase + 8
+            val opts = JSONObject()
+                .put("mode", "global").put("core", "singbox").put("ipv6", s.ipv6)
+                .put("probePort", port).put("xrayAuth", Prefs.xrayAuth)
+                .toString()
+            try {
+                Apexcore.startProbeCore(Apexcore.buildConfig(Prefs.nodesJson, AUTO_TAG, opts), port, Prefs.xrayAuth)
+                val limit = Semaphore(8)
+                proxyNodes.map { n ->
+                    async {
+                        limit.withPermit {
+                            // VPN включили посреди замера — временное ядро уже остановлено
+                            if (VpnState.status.value != VpnStatus.Stopped) return@withPermit n.tag to UNKNOWN
+                            n.tag to runCatching {
+                                Apexcore.proxyPing(n.tag, s.pingUrl, pingType.uppercase(), s.pingMode, s.pingTimeout * 1000).let { if (it > 0) it else UNREACHABLE }
+                            }.getOrDefault(UNREACHABLE)
+                        }
+                    }
+                }.awaitAll().toMap()
+            } catch (e: Exception) {
+                null
+            } finally {
+                runCatching { Apexcore.stopProbeCore() }
+            }
+        }
+    }
+
+    /** 3.25. Перед запуском VPN — остановить временное ядро замеров (если идёт замер). */
+    fun stopProbe() { runCatching { Apexcore.stopProbeCore() } }
 
     /** Какой сервер сейчас выбрал автопилот (tag) — из работающего ядра; null — неизвестно. */
     suspend fun autopilotNow(): String? = withContext(Dispatchers.IO) {

@@ -71,6 +71,20 @@ object AppConfigJson {
             adExtra = o.optJSONObject("ads")?.optJSONArray("block")?.let { a -> (0 until a.length()).map { a.optString(it).trim().lowercase() }.filter { it.length in 3..253 }.take(500) }.orEmpty(),
             adsStatsUrl = o.optJSONObject("ads")?.optString("statsUrl").orEmpty().trim().takeIf { Regex("^https://[A-Za-z0-9.-]+(:\\d+)?/?$").matches(it) }.orEmpty(),
             adAllow = o.optJSONObject("ads")?.optJSONArray("allow")?.let { a -> (0 until a.length()).map { a.optString(it).trim().lowercase() }.filter { it.length in 3..253 }.take(500) }.orEmpty(),
+            icon = o.optJSONObject("look")?.optString("icon").orEmpty().trim().take(40),
+            iconForce = o.optJSONObject("look")?.optBoolean("iconForce", false) ?: false,
+            holidays = o.optJSONObject("look")?.optJSONArray("holidays")?.let { a ->
+                (0 until a.length()).mapNotNull { i -> a.optJSONObject(i) }.map { h ->
+                    Look.Holiday(
+                        id = h.optString("id").ifBlank { "h" + h.optString("name").hashCode() }, name = h.optString("name").trim().take(40),
+                        from = h.optLong("from", 0), to = h.optLong("to", 0), yearly = h.optBoolean("yearly", false),
+                        icon = h.optString("icon").trim().take(40), design = h.optString("design").trim().take(40),
+                        preview = h.optBoolean("preview", false), on = h.optBoolean("on", true),
+                    )
+                }.filter { it.from > 0 && it.to > it.from && (it.icon.isNotEmpty() || it.design.isNotEmpty()) }.take(20)
+            }.orEmpty(),
+            pingOffline = o.optJSONObject("ping")?.optBoolean("offline", true) ?: true,
+            pingType = o.optJSONObject("ping")?.optString("type").orEmpty().takeIf { it in listOf("tcp", "get", "head", "icmp") }.orEmpty(),
             netApps = o.optJSONArray("netCheck")?.let { a ->
                 (0 until a.length()).mapNotNull { i -> a.optJSONObject(i) }
                     .map { it.optString("name").trim().take(30) to it.optString("url").trim() }

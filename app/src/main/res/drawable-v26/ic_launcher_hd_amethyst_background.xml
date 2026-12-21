@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 3.25. HD-иконка «Аметист»: картинка с небольшим запасом по краям, фон — цвет её краёв -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item><color android:color="#13002E" /></item>
+    <item><inset android:drawable="@drawable/apexhd_amethyst" android:inset="12%" /></item>
+</layer-list>

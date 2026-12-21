@@ -150,11 +150,18 @@ class MainActivity : ComponentActivity() {
         // Тема: палитра и цвет значков строки состояния меняются вместе с настройками
         lifecycleScope.launch {
             // 588. Пока VPN включён на автопилоте, щит в цветах режима (🎮 красный, 🚀 голубой…)
+            // 3.25: праздничное оформление из пульта — по расписанию, проверяется раз в минуту
+            val clock = kotlinx.coroutines.flow.flow { while (true) { emit(System.currentTimeMillis() / 60_000L); kotlinx.coroutines.delay(30_000L) } }
             kotlinx.coroutines.flow.combine(
                 AppSettings.state,
                 com.apexvpn.client.vpn.VpnState.status,
                 com.apexvpn.client.data.Subscription.state,
-            ) { s, st, sub -> Triple(s, st == com.apexvpn.client.vpn.VpnStatus.Started, sub.selectedTag == com.apexvpn.client.data.AUTO_TAG) }
+                com.apexvpn.client.data.AppConfig.state,
+                clock,
+            ) { s, st, sub, cfg, _ ->
+                val holiday = com.apexvpn.client.data.Look.design(s.holidayLook, cfg.holidayNow()) { id -> com.apexvpn.client.data.Design.entries.any { it.id == id } }
+                Triple(if (holiday != null) s.copy(design = com.apexvpn.client.data.Design.of(holiday)) else s, st == com.apexvpn.client.vpn.VpnStatus.Started, sub.selectedTag == com.apexvpn.client.data.AUTO_TAG)
+            }
                 .distinctUntilChanged()
                 .collect { (s, on, auto) ->
                 val systemDark = (resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
@@ -225,7 +232,8 @@ class MainActivity : ComponentActivity() {
                         com.apexvpn.client.ui.theme.DesignBackground()
                         // 3.8. Сезонное оформление (выключается в «Оформлении»)
                         val powerSave = remember { (getSystemService(android.os.PowerManager::class.java))?.isPowerSaveMode == true }
-                        if (st.seasonal && !st.smoothMode && !powerSave && st.design != com.apexvpn.client.data.Design.Sakura && st.design != com.apexvpn.client.data.Design.Matrix) com.apexvpn.client.ui.theme.SeasonalOverlay()
+                        if (st.seasonal && !st.smoothMode && !powerSave && st.design != com.apexvpn.client.data.Design.Sakura && st.design != com.apexvpn.client.data.Design.Matrix &&
+                            com.apexvpn.client.ui.theme.Apex.palette.design != com.apexvpn.client.data.Design.NewYear) com.apexvpn.client.ui.theme.SeasonalOverlay()
                         if (sub.url.isEmpty() && !onboarded) {
                             // 320. Знакомство при первом запуске
                             Onboarding {

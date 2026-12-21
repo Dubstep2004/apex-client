@@ -344,7 +344,7 @@ fun SettingsScreen(viewModel: MainViewModel, onOpenPage: (Page) -> Unit, onScanQ
         Group {
             ListRow(
                 "Пинг",
-                when (s.pingType) {
+                when (com.apexvpn.client.data.Pinger.typeFor(s)) {
                     "get" -> "Через прокси · GET · ${s.pingMode}"
                     "head" -> "Через прокси · HEAD · ${s.pingMode}"
                     "icmp" -> "ICMP"

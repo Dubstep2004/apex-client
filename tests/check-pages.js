@@ -83,6 +83,20 @@ async function dragRow(p, rowSel, from, to) { // перетащить строк
     await p.evaluate(() => showTab('banner')); await p.click('#addBanner'); await p.fill('#banners .item:last-child textarea', 'Проверка')
     await p.click('#saveApp'); await p.waitForTimeout(400)
     if (!(await p.textContent('#toast')).includes('Сохранено')) bad(W, 'не сохраняет баннер')
+    // 2.49: «Иконки и праздники» — иконка для всех, шаблон «Новый год», тип пинга; всё попадает в app.json
+    await p.evaluate(() => showTab('look')); await p.click('#lkIcons [data-ic="hd_gold"]'); await p.click('#lkTpls [data-ht="0"]')
+    await p.evaluate(() => showTab('features')); await p.selectOption('#pgType', 'get'); await p.click('#pgOffline', { force: true })
+    { const lk = await p.evaluate(() => collectApp()), h = lk.look?.holidays?.[0]
+      if (lk.look?.icon !== 'hd_gold' || h?.icon !== 'hd_winter' || h?.design !== 'newyear' || !h?.yearly || !(h.to > h.from)) bad(W, 'иконка или праздник не попадают в app.json: ' + JSON.stringify(lk.look))
+      if (lk.ping?.type !== 'get' || lk.ping?.offline !== false) bad(W, 'настройки пинга не попадают в app.json: ' + JSON.stringify(lk.ping)) }
+    await p.evaluate(() => showTab('look')); await p.waitForTimeout(300); await edges(p, W + ' → иконки и праздник')
+    if ((await p.$$('#lkIcons img')).length < 37) bad(W, 'в пульте не все иконки')
+    if (!(await p.textContent('#holidays')).includes('Новый год')) bad(W, 'праздник «Новый год» не показан')
+    if (process.env.SHOT) await p.screenshot({ path: '/tmp/look-' + width + '.png', fullPage: true })
+    await p.evaluate(() => { holidays.push({ name: 'Битый', from: Date.now(), to: Date.now() - 1, icon: 'hd_ruby' }) })
+    if (!(await p.evaluate(() => { try { collectApp(); return '' } catch (e) { return e.message } })).includes('раньше')) bad(W, 'праздник с «до» раньше «с» не ловится')
+    await p.evaluate(() => { holidays.pop(); renderHolidays() })
+    await p.click('#saveApp'); await p.waitForTimeout(400)
     // 2.13: календарь, проверка перед сохранением, поиск по содержимому, быстрые действия, шаблон объявления
     await p.evaluate(() => showTab('home'))
     if (!(await p.$$('#calList .row')).length) bad(W, 'календарь пустой, хотя баннер есть')

@@ -44,6 +44,14 @@ data class Settings(
     val killSwitch: Boolean = false,                 // 7. аварийный выключатель
     val autoDownloadUpdates: Boolean = true,         // 1. скачивать обновления заранее по Wi-Fi
     val appIcon: String = "classic",                 // 20. иконка приложения
+    /** 3.25: человек сам выбрал иконку — иконка «для всех» из пульта её не меняет (если не «принудительно») */
+    val appIconSet: Boolean = false,
+    /** 3.25: праздничные иконка и оформление из пульта (по расписанию) */
+    val holidayLook: Boolean = true,
+    /** 3.25: порядок иконок в «Оформлении»: new — новые сверху, old — старые сверху, name — по названию */
+    val iconSort: String = "new",
+    /** 3.25: человек сам выбрал тип пинга — тип по умолчанию из пульта его не меняет */
+    val pingTypeSet: Boolean = false,
     val wifiRules: Boolean = false,
     val trustedWifi: Set<String> = emptySet(),
     val share: Boolean = false,
@@ -231,7 +239,7 @@ object AppSettings {
     /** 379. Все настройки по умолчанию; иконку оставляем, чтобы она не пропала с рабочего стола. */
     fun reset() {
         val keepIcon = _state.value.appIcon
-        _state.value = withKeys(Settings(refreshHours = 12, appIcon = keepIcon, sharePass = randomPassword()))
+        _state.value = withKeys(Settings(refreshHours = 12, appIcon = keepIcon, appIconSet = _state.value.appIconSet, sharePass = randomPassword()))
         Prefs.updateIntervalHours = 12
         save()
     }
@@ -432,7 +440,7 @@ object AppSettings {
         put("warp", s.warp); put("warpConfig", s.warpConfig); put("shieldBackdrop", s.shieldBackdrop); put("backdropStamp", s.backdropStamp); put("wallAuto", s.wallAuto); put("wallFx", s.wallFx); put("liveSpeed", s.liveSpeed); put("photoMotion", s.photoMotion)
         put("iconStatus", s.iconStatus); put("animatedFlags", s.animatedFlags); put("task", s.task); put("hiddenApps", list(s.hiddenApps)); put("hideTemplateAuto", s.hideTemplateAuto); put("hideTemplateSkip", list(s.hideTemplateSkip)); put("secret", s.secretUnlocked); put("shield3d", s.shield3d); put("automation", s.automation); put("automationKey", s.automationKey); put("appTraffic", s.appTraffic); put("autoSkipSpecial", s.autoSkipSpecial); put("autoFavoritesOnly", s.autoFavoritesOnly); put("seasonal", s.seasonal); put("autoRules", AutoRule.listToJson(s.autoRules)); put("liveNotification", s.liveNotification); put("autoWhitelist", s.autoWhitelist)
         put("customAccent2", s.customAccent2); put("cdBase", s.cdBase); put("cdAccent", s.cdAccent); put("cdAccent2", s.cdAccent2); put("cdRadius", s.cdRadius); put("cdGlass", s.cdGlass); put("cdBorder", s.cdBorder); put("cdGlow", s.cdGlow); put("photoBlur", s.photoBlur); put("photoDim", s.photoDim); put("photoParallax", s.photoParallax); put("rulesAuto", s.rulesAuto); put("rulesHours", s.rulesHours); put("speedUnit", s.speedUnit); put("speedScale", s.speedScale); put("speedMulti", s.speedMulti); put("speedServer", s.speedServer); put("quicMode", s.quicMode); put("connectOnOpen", s.connectOnOpen)
-        put("pingType", s.pingType); put("pingMode", s.pingMode); put("pingTimeout", s.pingTimeout); put("pingUrl", s.pingUrl); put("pingGood", s.pingGood); put("pingOk", s.pingOk); put("pingView", s.pingView); put("autoMode", s.autoMode); put("modeColors", s.modeColors); put("directCountries", list(s.directCountries)); put("connLog", s.connLog); put("greeting", s.greeting)
+        put("pingType", s.pingType); put("pingTypeSet", s.pingTypeSet); put("appIconSet", s.appIconSet); put("holidayLook", s.holidayLook); put("iconSort", s.iconSort); put("pingMode", s.pingMode); put("pingTimeout", s.pingTimeout); put("pingUrl", s.pingUrl); put("pingGood", s.pingGood); put("pingOk", s.pingOk); put("pingView", s.pingView); put("autoMode", s.autoMode); put("modeColors", s.modeColors); put("directCountries", list(s.directCountries)); put("connLog", s.connLog); put("greeting", s.greeting)
     }
 
     private fun fromJson(o: JSONObject): Settings {
@@ -480,6 +488,12 @@ object AppSettings {
             killSwitch = o.optBoolean("killSwitch", d.killSwitch),
             autoDownloadUpdates = o.optBoolean("autoDl", d.autoDownloadUpdates),
             appIcon = o.optString("appIcon", d.appIcon),
+            // Кто уже выбрал не стандартную иконку до 3.25 — считаем, что выбрал сам
+            appIconSet = o.optBoolean("appIconSet", o.optString("appIcon", d.appIcon) != d.appIcon),
+            holidayLook = o.optBoolean("holidayLook", d.holidayLook),
+            iconSort = o.optString("iconSort", d.iconSort).takeIf { it in listOf("new", "old", "name") } ?: d.iconSort,
+            // До 3.25: выбранный не TCP считаем выбором человека
+            pingTypeSet = o.optBoolean("pingTypeSet", o.optString("pingType", d.pingType) != d.pingType),
             wifiRules = o.optBoolean("wifiRules", d.wifiRules),
             trustedWifi = arr("trustedWifi", d.trustedWifi).toSet(),
             share = o.optBoolean("share", d.share),

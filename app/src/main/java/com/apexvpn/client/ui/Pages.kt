@@ -1336,7 +1336,7 @@ private fun AppearancePage(viewModel: MainViewModel, onBack: () -> Unit) {
         }
         Caption(s.design.subtitle + when (s.design) {
             Design.Neon, Design.Terminal, Design.Steampunk, Design.Synthwave, Design.Cosmos, Design.Carbon, Design.Matrix, Design.Luxe, Design.Ocean,
-            Design.Sunset, Design.Forest, Design.Mocha -> ". Всегда тёмный."
+            Design.Sunset, Design.Forest, Design.Mocha, Design.NewYear -> ". Всегда тёмный."
             Design.Pastel, Design.Japan, Design.Sakura, Design.Arctic -> ". Всегда светлый."
             Design.Custom -> ". Настройте ниже."
             Design.Expressive -> ". Цвет берётся из обоев (Android 12+)."
@@ -1696,40 +1696,46 @@ private fun AppearancePage(viewModel: MainViewModel, onBack: () -> Unit) {
         }
         Caption("Анимация идёт, только когда обои видны и VPN включён.")
 
-        // 20. Иконка приложения
-        SectionLabel("Иконка приложения")
-        com.apexvpn.client.data.AppIcons.all.chunked(4).forEach { rowIcons ->
-        Row(Modifier.fillMaxWidth().padding(bottom = 6.dp)) {
-            rowIcons.forEach { icon ->
-                val on = s.appIcon == icon.id
-                Column(
-                    Modifier
-                        .weight(1f)
-                        .clip(RoundedCornerShape(16.dp))
-                        .clickable {
-                            if (!on) {
-                                viewModel.change(reload = false) { copy(appIcon = icon.id) }
-                                viewModel.showMessage("Иконка сменится на рабочем столе через несколько секунд")
-                            }
-                        }
-                        .padding(6.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                ) {
-                    Box(
-                        Modifier.size(58.dp).border(3.dp, if (on) Apex.Accent else Color.Transparent, RoundedCornerShape(18.dp)).padding(4.dp),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        Box(Modifier.size(50.dp).clip(RoundedCornerShape(14.dp))) {
-                            androidx.compose.foundation.Image(androidx.compose.ui.res.painterResource(icon.background), null, Modifier.size(50.dp))
-                            androidx.compose.foundation.Image(androidx.compose.ui.res.painterResource(icon.foreground), null, Modifier.size(50.dp))
-                        }
-                    }
-                    Spacer(Modifier.height(4.dp))
-                    Text(icon.title, color = if (on) Apex.Text else Apex.TextDim, fontSize = 12.sp)
+        // 20. Иконка приложения · 3.25: новые HD-иконки сверху, сортировка, праздники из пульта
+        SectionLabel("Иконка приложения", "${com.apexvpn.client.data.AppIcons.all.size}")
+        val lookCfg by com.apexvpn.client.data.AppConfig.state.collectAsStateWithLifecycle()
+        val nowIcon = com.apexvpn.client.data.AppIcons.effective(s, lookCfg)
+        CategoryChips(listOf("new" to "Новые сверху", "old" to "Старые сверху", "name" to "По названию"), s.iconSort) { id ->
+            viewModel.change(reload = false) { copy(iconSort = id) }
+        }
+        val icons = com.apexvpn.client.data.AppIcons
+        val sections = when (s.iconSort) {
+            "name" -> listOf("" to icons.sorted("name"))
+            "old" -> listOf("Классические" to icons.classic, "Новые HD" to icons.hd)
+            else -> listOf("Новые HD" to icons.hd, "Классические" to icons.classic)
+        }
+        sections.forEach { (title, list) ->
+            if (title.isNotEmpty()) Text(title, color = Apex.TextDim, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(start = 6.dp, top = 6.dp, bottom = 2.dp))
+            list.chunked(4).forEach { rowIcons ->
+                Row(Modifier.fillMaxWidth().padding(bottom = 6.dp)) {
+                    rowIcons.forEach { icon -> AppIconCell(icon, s.appIcon == icon.id, nowIcon == icon.id && s.appIcon != icon.id, Modifier.weight(1f)) {
+                        viewModel.change(reload = false) { copy(appIcon = icon.id, appIconSet = true) }
+                        viewModel.showMessage(
+                            if (com.apexvpn.client.data.AppIcons.effective(s.copy(appIcon = icon.id, appIconSet = true), lookCfg) != icon.id) "Выбрано. Сейчас стоит праздничная иконка — ваша вернётся после праздника"
+                            else "Иконка сменится на рабочем столе через несколько секунд",
+                        )
+                    } }
+                    repeat(4 - rowIcons.size) { Spacer(Modifier.weight(1f)) }
                 }
             }
-            repeat(4 - rowIcons.size) { Spacer(Modifier.weight(1f)) }
         }
+        // 3.25. Праздники из пульта: иконка и оформление по расписанию, сами выключаются
+        val holiday = lookCfg.holidayNow()
+        Spacer(Modifier.height(6.dp))
+        Group {
+            ListRow(
+                "Праздничное оформление",
+                if (holiday != null) "Сейчас: ${holiday.name.ifBlank { "праздник" }} — до " +
+                    java.text.SimpleDateFormat("d MMMM", java.util.Locale("ru")).format(java.util.Date(holiday.endsAt(System.currentTimeMillis()))) + ". Потом вернётся ваше"
+                else "К праздникам APEX сам ставит иконку и оформление, потом возвращает ваши",
+            ) {
+                ApexSwitch(s.holidayLook, { v -> viewModel.change(reload = false) { copy(holidayLook = v) } })
+            }
         }
         Spacer(Modifier.height(10.dp))
         Group {
@@ -1911,6 +1917,7 @@ private fun DesignPreview(
                         Design.Forest -> androidx.compose.ui.graphics.Brush.verticalGradient(listOf(Color(0xFF1E3A2A), Color(0xFF08140F)))
                         Design.Arctic -> androidx.compose.ui.graphics.Brush.verticalGradient(listOf(Color.White, Color(0xFFCFE3F3)))
                         Design.Mocha -> androidx.compose.ui.graphics.Brush.verticalGradient(listOf(Color(0xFF4A3220), Color(0xFF16100C)))
+                        Design.NewYear -> com.apexvpn.client.ui.theme.newYearPreview
                         Design.Custom -> if (custom.glass) androidx.compose.ui.graphics.Brush.linearGradient(listOf(Color(custom.accent).copy(alpha = 0.6f), p.base, Color(custom.accent2).copy(alpha = 0.6f)))
                             else androidx.compose.ui.graphics.Brush.verticalGradient(listOf(p.base, p.base))
                         Design.Apex2 -> androidx.compose.ui.graphics.Brush.verticalGradient(listOf(p.brand1.copy(alpha = if (p.dark) 0.35f else 0.2f), p.base, p.base))
@@ -2384,7 +2391,7 @@ private val designGroups: List<Triple<String, String, List<Design>>> = listOf(
     Triple("brand", "Фирменные", listOf(Design.Apex2, Design.Classic, Design.Minimal, Design.Bento, Design.Expressive)),
     Triple("glass", "Стекло и неон", listOf(Design.Glass, Design.Aurora, Design.Neon, Design.Synthwave)),
     Triple("live", "Живые", listOf(Design.Cosmos, Design.Matrix, Design.Ocean, Design.Steampunk, Design.Terminal)),
-    Triple("new", "Новые", listOf(Design.Sunset, Design.Forest, Design.Arctic, Design.Mocha)),
+    Triple("new", "Новые", listOf(Design.NewYear, Design.Sunset, Design.Forest, Design.Arctic, Design.Mocha)),
     Triple("light", "Светлые", listOf(Design.Pastel, Design.Japan, Design.Sakura)),
     Triple("premium", "Премиум", listOf(Design.Carbon, Design.Luxe)),
     Triple("custom", "Свой", listOf(Design.Custom)),
@@ -2406,5 +2413,41 @@ internal fun CategoryChips(items: List<Pair<String, String>>, selected: String, 
                 contentAlignment = Alignment.Center,
             ) { Text(title, color = if (on) Apex.OnAccent else Apex.Text, fontSize = 15.sp, fontWeight = if (on) FontWeight.SemiBold else FontWeight.Normal) }
         }
+    }
+}
+
+/** 3.25. Одна иконка в «Оформлении»: [chosen] — выбрана вами, [active] — сейчас стоит другая (праздничная или из APEX). */
+@Composable
+private fun AppIconCell(icon: com.apexvpn.client.data.AppIcons.Icon, chosen: Boolean, active: Boolean, modifier: Modifier, onClick: () -> Unit) {
+    Column(
+        modifier.clip(RoundedCornerShape(16.dp)).clickable { if (!chosen) onClick() }.padding(6.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Box(
+            Modifier.size(58.dp).border(
+                3.dp,
+                when { chosen -> Apex.Accent; active -> Apex.Accent.copy(alpha = 0.45f); else -> Color.Transparent },
+                RoundedCornerShape(18.dp),
+            ).padding(4.dp),
+            contentAlignment = Alignment.Center,
+        ) {
+            Box(Modifier.size(50.dp).clip(RoundedCornerShape(14.dp))) {
+                if (icon.hd) {
+                    androidx.compose.foundation.Image(
+                        androidx.compose.ui.res.painterResource(icon.preview), null, Modifier.size(50.dp),
+                        contentScale = androidx.compose.ui.layout.ContentScale.Crop,
+                    )
+                } else {
+                    androidx.compose.foundation.Image(androidx.compose.ui.res.painterResource(icon.background), null, Modifier.size(50.dp))
+                    androidx.compose.foundation.Image(androidx.compose.ui.res.painterResource(icon.foreground), null, Modifier.size(50.dp))
+                }
+            }
+            if (icon.holiday) Text("❄", fontSize = 13.sp, modifier = Modifier.align(Alignment.TopEnd))
+        }
+        Spacer(Modifier.height(4.dp))
+        Text(
+            icon.title, color = if (chosen || active) Apex.Text else Apex.TextDim, fontSize = 12.sp, maxLines = 1,
+            overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+        )
     }
 }

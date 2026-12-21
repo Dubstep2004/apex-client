@@ -7,9 +7,48 @@ import com.apexvpn.client.R
 
 /** 20. Иконка приложения на выбор: каждая — отдельный ярлык запуска (activity-alias). */
 object AppIcons {
-    data class Icon(val id: String, val title: String, val alias: String, val background: Int, val foreground: Int)
+    /**
+     * [preview] — 3.25: HD-иконки рисуются одной картинкой (маленькой копией, чтобы не тратить память),
+     * [holiday] — праздничная (метка ❄ в «Оформлении»).
+     */
+    data class Icon(
+        val id: String, val title: String, val alias: String, val background: Int, val foreground: Int,
+        val preview: Int = 0, val holiday: Boolean = false,
+    ) {
+        val hd get() = preview != 0
+    }
 
-    val all = listOf(
+    /** 3.25. Новые HD-иконки — в «Оформлении» сверху. */
+    val hd = listOf(
+        Icon("hd_electric", "Электро", "com.apexvpn.client.ui.LauncherHdElectric", 0, 0, preview = R.drawable.apexhd_electric_prev),
+        Icon("hd_amethyst", "Аметист", "com.apexvpn.client.ui.LauncherHdAmethyst", 0, 0, preview = R.drawable.apexhd_amethyst_prev),
+        Icon("hd_gold", "Золото", "com.apexvpn.client.ui.LauncherHdGold", 0, 0, preview = R.drawable.apexhd_gold_prev),
+        Icon("hd_arctic", "Арктика", "com.apexvpn.client.ui.LauncherHdArctic", 0, 0, preview = R.drawable.apexhd_arctic_prev),
+        Icon("hd_emerald", "Изумруд", "com.apexvpn.client.ui.LauncherHdEmerald", 0, 0, preview = R.drawable.apexhd_emerald_prev),
+        Icon("hd_ruby", "Рубин", "com.apexvpn.client.ui.LauncherHdRuby", 0, 0, preview = R.drawable.apexhd_ruby_prev),
+        Icon("hd_magenta", "Маджента", "com.apexvpn.client.ui.LauncherHdMagenta", 0, 0, preview = R.drawable.apexhd_magenta_prev),
+        Icon("hd_sunset", "Закат", "com.apexvpn.client.ui.LauncherHdSunset", 0, 0, preview = R.drawable.apexhd_sunset_prev),
+        Icon("hd_titanium", "Титан", "com.apexvpn.client.ui.LauncherHdTitanium", 0, 0, preview = R.drawable.apexhd_titanium_prev),
+        Icon("hd_ocean", "Океан", "com.apexvpn.client.ui.LauncherHdOcean", 0, 0, preview = R.drawable.apexhd_ocean_prev),
+        Icon("hd_sakura", "Сакура", "com.apexvpn.client.ui.LauncherHdSakura", 0, 0, preview = R.drawable.apexhd_sakura_prev),
+        Icon("hd_amber", "Янтарь", "com.apexvpn.client.ui.LauncherHdAmber", 0, 0, preview = R.drawable.apexhd_amber_prev),
+        Icon("hd_obsidian", "Обсидиан", "com.apexvpn.client.ui.LauncherHdObsidian", 0, 0, preview = R.drawable.apexhd_obsidian_prev),
+        Icon("hd_galaxy", "Галактика", "com.apexvpn.client.ui.LauncherHdGalaxy", 0, 0, preview = R.drawable.apexhd_galaxy_prev),
+        Icon("hd_cyberpunk", "Киберпанк", "com.apexvpn.client.ui.LauncherHdCyberpunk", 0, 0, preview = R.drawable.apexhd_cyberpunk_prev),
+        Icon("hd_aurora", "Аврора", "com.apexvpn.client.ui.LauncherHdAurora", 0, 0, preview = R.drawable.apexhd_aurora_prev),
+        Icon("hd_silver", "Серебро", "com.apexvpn.client.ui.LauncherHdSilver", 0, 0, preview = R.drawable.apexhd_silver_prev),
+        Icon("hd_cobalt", "Кобальт", "com.apexvpn.client.ui.LauncherHdCobalt", 0, 0, preview = R.drawable.apexhd_cobalt_prev),
+        Icon("hd_copper", "Медь", "com.apexvpn.client.ui.LauncherHdCopper", 0, 0, preview = R.drawable.apexhd_copper_prev),
+        Icon("hd_hologram", "Голограмма", "com.apexvpn.client.ui.LauncherHdHologram", 0, 0, preview = R.drawable.apexhd_hologram_prev),
+        Icon("hd_graphite", "Графит", "com.apexvpn.client.ui.LauncherHdGraphite", 0, 0, preview = R.drawable.apexhd_graphite_prev),
+        Icon("hd_crystal", "Кристалл", "com.apexvpn.client.ui.LauncherHdCrystal", 0, 0, preview = R.drawable.apexhd_crystal_prev),
+        Icon("hd_plasma", "Плазма", "com.apexvpn.client.ui.LauncherHdPlasma", 0, 0, preview = R.drawable.apexhd_plasma_prev),
+        Icon("hd_jade", "Нефрит", "com.apexvpn.client.ui.LauncherHdJade", 0, 0, preview = R.drawable.apexhd_jade_prev),
+        Icon("hd_winter", "Зимняя", "com.apexvpn.client.ui.LauncherHdWinter", 0, 0, preview = R.drawable.apexhd_winter_prev, holiday = true),
+    )
+
+    /** Прежние иконки (рисуются векторами). */
+    val classic = listOf(
         Icon("classic", "APEX", "com.apexvpn.client.ui.LauncherClassic", R.drawable.ic_launcher_background, R.drawable.ic_launcher_foreground),
         Icon("neon", "Неон", "com.apexvpn.client.ui.LauncherNeon", R.drawable.ic_launcher_neon_background, R.drawable.ic_launcher_neon_foreground),
         Icon("light", "Светлая", "com.apexvpn.client.ui.LauncherLight", R.drawable.ic_launcher_light_background, R.drawable.ic_launcher_light_foreground),
@@ -25,6 +64,22 @@ object AppIcons {
         Icon("arctic", "Арктика", "com.apexvpn.client.ui.LauncherArctic", R.drawable.ic_launcher_arctic_background, R.drawable.ic_launcher_arctic_foreground),
         Icon("mocha", "Мокко", "com.apexvpn.client.ui.LauncherMocha", R.drawable.ic_launcher_mocha_background, R.drawable.ic_launcher_mocha_foreground),
     )
+
+    /** Все иконки: прежние — первыми (порядок для «Старые сверху»), новые — за ними. */
+    val all = classic + hd
+
+    fun known(id: String) = all.any { it.id == id }
+
+    /** 3.25. Порядок в «Оформлении»: new — новые сверху, old — старые сверху, name — по названию. */
+    fun sorted(mode: String): List<Icon> = when (mode) {
+        "old" -> all
+        "name" -> all.sortedWith(compareBy<Icon> { it.title.lowercase() }.thenBy { if (it.hd) 0 else 1 })
+        else -> hd + classic
+    }
+
+    /** 3.25. Какая иконка должна стоять: своя, «для всех» из пульта или праздничная. */
+    fun effective(s: Settings = AppSettings.value, cfg: AppConfig.Config = AppConfig.value, now: Long = System.currentTimeMillis()): String =
+        Look.icon(s.appIcon, s.appIconSet, s.holidayLook, cfg.icon, cfg.iconForce, cfg.holidayNow(now), ::known)
 
     /**
      * Включает выбранный ярлык и выключает остальные. Приложение при этом не закрывается.
@@ -57,6 +112,6 @@ object AppIcons {
     /** 20. Обновить иконку по состоянию VPN. */
     fun syncStatus(context: Context, vpnOn: Boolean) {
         val s = AppSettings.value
-        apply(context, s.appIcon, vpnOn = s.iconStatus && vpnOn)
+        apply(context, effective(s), vpnOn = s.iconStatus && vpnOn)
     }
 }

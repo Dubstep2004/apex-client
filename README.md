@@ -17,7 +17,7 @@
 <p><b>Два ядра</b> · все популярные протоколы · <b>свои списки</b> с шаблонами · <b>3D-глобус</b> · <b>13 дизайнов</b>, палитры и <b>живое видео на фоне</b><br>
 автопилот с белыми списками · DNS «Авто» для каждой сети · базы сайтов каждый день · часы Wear OS</p>
 
-<sub>📱 Android — <b>3.24.4</b> (Android 7+) · sing-box 1.13 · Xray 26</sub><br>
+<sub>📱 Android — <b>3.25.0</b> (Android 7+) · sing-box 1.13 · Xray 26</sub><br>
 <sub>🌐 Сайт: <a href="https://dubstep2004.github.io">dubstep2004.github.io</a> · 💬 Поддержка: <a href="https://t.me/Apexx_support">@Apexx_support</a></sub><br>
 <a href="https://t.me/apex_client_news"><img src="docs/stats/tg-members.svg" alt="Канал APEX CLIENT в Telegram" height="22"></a>
 
@@ -869,7 +869,25 @@ core/apexcore/          Go: разбор подписки → конфиги sin
 
 <img src="docs/img/tags/new.svg" alt="Новое" height="22"> <img src="docs/img/tags/improved.svg" alt="Улучшено" height="22"> <img src="docs/img/tags/changed.svg" alt="Изменено" height="22"> <img src="docs/img/tags/fixed.svg" alt="Исправлено" height="22"> <img src="docs/img/tags/removed.svg" alt="Удалено" height="22">
 
-### 3.24.4 · 8 декабря 2026
+### 3.25.0 · 21 декабря 2026
+
+<img src="docs/img/tags/new.svg" alt="Новое" height="22">
+
+- 25 новых HD-иконок приложения — в «Оформлении» новые сверху, прежние ниже, и сортировка: новые, старые или по названию
+- Новогоднее оформление «Новый год»: гирлянда, ёлки и падающий снег
+- Праздники: к Новому году и другим праздникам APEX сам ставит праздничные иконку и оформление, а после праздника возвращает ваши. Выключается в «Оформлении»
+- Пинг «Через прокси · GET/HEAD» теперь работает и без VPN — раньше без VPN вместо него молча показывался пинг до сервера
+
+<img src="docs/img/tags/improved.svg" alt="Улучшено" height="22">
+
+- В списке серверов видно, каким способом измерен пинг
+
+#### 📚 Все версии (151)
+
+Каждая версия — отдельная вкладка.
+
+<details>
+<summary><b>3.24.4</b> · 8 декабря 2026</summary>
 
 <img src="docs/img/tags/improved.svg" alt="Улучшено" height="22">
 
@@ -879,9 +897,7 @@ core/apexcore/          Go: разбор подписки → конфиги sin
 
 - Безопасность: «Автоматизация» (Tasker, MacroDroid) теперь работает только с ключом из настроек — чужие приложения на телефоне не смогут выключить VPN
 
-#### 📚 Все версии (150)
-
-Каждая версия — отдельная вкладка.
+</details>
 
 <details>
 <summary><b>3.24.3</b> · 7 декабря 2026</summary>

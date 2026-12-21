@@ -132,8 +132,11 @@ class ApexApp : Application() {
 
         // 20. Иконка с зелёной точкой, пока VPN включён
         appScope.launch {
-            combine(VpnState.status, AppSettings.state) { st, set ->
-                (st == com.apexvpn.client.vpn.VpnStatus.Started || st == com.apexvpn.client.vpn.VpnStatus.Paused) to (set.iconStatus to set.appIcon)
+            // 3.25: иконка «для всех» и праздничная из пульта — проверяем и по часам (праздник сам заканчивается)
+            val clock = kotlinx.coroutines.flow.flow { while (true) { emit(System.currentTimeMillis() / 900_000L); kotlinx.coroutines.delay(60_000L) } }
+            combine(VpnState.status, AppSettings.state, com.apexvpn.client.data.AppConfig.state, clock) { st, set, cfg, _ ->
+                (st == com.apexvpn.client.vpn.VpnStatus.Started || st == com.apexvpn.client.vpn.VpnStatus.Paused) to
+                    (set.iconStatus to com.apexvpn.client.data.AppIcons.effective(set, cfg))
             }
                 .distinctUntilChanged()
                 .collect { (on, _) -> com.apexvpn.client.data.AppIcons.syncStatus(this@ApexApp, on) }
@@ -281,6 +284,8 @@ class ApexApp : Application() {
         // DNS «Авто»: замеры через ядро, пока VPN включён
         appScope.launch {
             VpnState.status.collect { st ->
+                // 3.25: VPN запускается — временное ядро замеров (пинг GET/HEAD без VPN) больше не нужно
+                if (st == com.apexvpn.client.vpn.VpnStatus.Starting) com.apexvpn.client.data.Pinger.stopProbe()
                 runCatching {
                     if (st == com.apexvpn.client.vpn.VpnStatus.Started) io.nekohasekai.apexcore.Apexcore.setProbeProxy(Prefs.probePort, "apex", Prefs.xrayAuth)
                     else io.nekohasekai.apexcore.Apexcore.setProbeProxy(0, "", "")

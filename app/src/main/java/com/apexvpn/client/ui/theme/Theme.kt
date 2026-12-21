@@ -23,7 +23,7 @@ import com.apexvpn.client.data.Design
 import com.apexvpn.client.data.ThemeMode
 
 /** Чем закрашен фон экранов. */
-enum class Backdrop { Solid, Glass, Aurora, Neon, Terminal, Pastel, Apex2, Steampunk, Synthwave, Cosmos, Japan, Carbon, Sakura, Matrix, Luxe, Ocean, Custom, Sunset, Forest, Arctic, Mocha }
+enum class Backdrop { Solid, Glass, Aurora, Neon, Terminal, Pastel, Apex2, Steampunk, Synthwave, Cosmos, Japan, Carbon, Sakura, Matrix, Luxe, Ocean, Custom, Sunset, Forest, Arctic, Mocha, NewYear }
 
 /** Всё, что определяет внешний вид: цвета, форма карточек, фон, шрифт, раскладка главного экрана. */
 data class Palette(
@@ -516,6 +516,7 @@ private fun basePaletteFor(
         Design.Forest -> forestPalette()
         Design.Arctic -> arcticPalette()
         Design.Mocha -> mochaPalette()
+        Design.NewYear -> newYearPalette()
         Design.Custom -> customPalette(CustomSpec())
     }
 }
