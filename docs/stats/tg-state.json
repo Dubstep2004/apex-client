@@ -475,6 +475,10 @@
    [
     "2026-12-20",
     3
+   ],
+   [
+    "2026-12-21",
+    3
    ]
   ]
  },
@@ -482,7 +486,7 @@
  "fails": [
   43975167925
  ],
- "mday": "2026-12-20",
+ "mday": "2026-12-21",
  "mstart": {},
  "remind": {},
  "contests": [],
@@ -584,16 +588,16 @@
    "at": "2026-12-08T17:42"
   }
  ],
- "vat": 1797789309453,
+ "vat": 1797811256424,
  "cfg_sha": "3a62fdc4bb1e8b516c8a9a60b06a4bddba55698b",
  "digest": "2026-46",
  "bot": {
-  "at": 1797800071855,
-  "ok": false,
-  "mode": "",
-  "user": "",
+  "at": 1797811256424,
+  "ok": true,
+  "mode": "server",
+  "user": "APEXCLIENT2026_bot",
   "pending": 0,
-  "err": "Telegram не принял токен бота: <urlopen error [Errno 101] Network is unreachable>",
+  "err": "",
   "errAt": 0,
   "alive": null
  },
@@ -677,7 +681,11 @@
   [
    1797800071855,
    0
+  ],
+  [
+   1797811256424,
+   1
   ]
  ],
- "botsync": 1797800071855
+ "botsync": 1797811256424
 }
