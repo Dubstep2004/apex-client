@@ -111,7 +111,13 @@ object AppIcons {
 
     /** 3.25. Какая иконка должна стоять: своя, «для всех» из пульта или праздничная. */
     fun effective(s: Settings = AppSettings.value, cfg: AppConfig.Config = AppConfig.value, now: Long = System.currentTimeMillis()): String =
-        Look.icon(s.appIcon, s.appIconSet, s.holidayLook, cfg.icon, cfg.iconForce, cfg.holidayNow(now), ::known)
+        Look.icon(mine(s), s.appIconSet, s.holidayLook, cfg.icon, cfg.iconForce, cfg.holidayNow(now), ::known)
+
+    /** 3.25.1. Иконка по умолчанию — новая HD «Электро»: у всех, кто свою не выбирал. */
+    const val DEFAULT = "hd_electric"
+
+    /** Иконка человека: выбранная сам или по умолчанию. */
+    fun mine(s: Settings): String = if (s.appIconSet && known(s.appIcon)) s.appIcon else DEFAULT
 
     /**
      * Включает выбранный ярлык и выключает остальные. Приложение при этом не закрывается.

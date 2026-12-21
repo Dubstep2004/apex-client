@@ -1713,7 +1713,8 @@ private fun AppearancePage(viewModel: MainViewModel, onBack: () -> Unit) {
             if (title.isNotEmpty()) Text(title, color = Apex.TextDim, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(start = 6.dp, top = 6.dp, bottom = 2.dp))
             list.chunked(4).forEach { rowIcons ->
                 Row(Modifier.fillMaxWidth().padding(bottom = 6.dp)) {
-                    rowIcons.forEach { icon -> AppIconCell(icon, s.appIcon == icon.id, nowIcon == icon.id && s.appIcon != icon.id, Modifier.weight(1f)) {
+                    val mineIcon = com.apexvpn.client.data.AppIcons.mine(s)
+                    rowIcons.forEach { icon -> AppIconCell(icon, mineIcon == icon.id, nowIcon == icon.id && mineIcon != icon.id, Modifier.weight(1f)) {
                         viewModel.change(reload = false) { copy(appIcon = icon.id, appIconSet = true) }
                         viewModel.showMessage(
                             if (com.apexvpn.client.data.AppIcons.effective(s.copy(appIcon = icon.id, appIconSet = true), lookCfg) != icon.id) "Выбрано. Сейчас стоит праздничная иконка — ваша вернётся после праздника"
